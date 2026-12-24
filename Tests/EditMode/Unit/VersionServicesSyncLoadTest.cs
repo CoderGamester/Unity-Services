@@ -1,4 +1,3 @@
-using System.Reflection;
 using GameLovers.Services;
 using NUnit.Framework;
 using UnityEngine;
@@ -7,72 +6,40 @@ using UnityEngine;
 
 namespace GameLoversEditor.Services.Tests
 {
-	/// <summary>
-	/// EditMode unit coverage for <see cref="VersionServices.LoadVersionData"/> (synchronous).
-	/// The async sibling is covered in PlayMode/Integration/VersionServicesIntegrationTest.cs;
-	/// the sync path needs no Unity runtime, so it lives here. Requires
-	/// Assets/Configs/Resources/version-data.txt to exist in the host project (written
-	/// automatically by VersionEditorUtils on every domain reload).
-	/// </summary>
 	[TestFixture]
 	public class VersionServicesSyncLoadTest
 	{
-		private static readonly FieldInfo LoadedField =
-			typeof(VersionServices).GetField("_loaded", BindingFlags.NonPublic | BindingFlags.Static);
-
 		[SetUp]
-		public void ResetStaticState()
+		[TearDown]
+		public void ResetStaticState() => VersionServices.ResetVersionData();
+
+		[Test]
+		// ADMIT: The first version metadata access loads the resource before bootstrap has run.
+		// RCR: VersionServices.cs method:VersionServices.EnsureLoaded — change `if (_loaded) return; LoadVersionData();`
+		// to `if (_loaded) return;` → RED (the internal version falls back to Application.version). 2026-12-24
+		public void AccessBeforeLoad_ReturnsVersionMetadataFromResources()
 		{
-			LoadedField.SetValue(null, false);
+			var expected = ReadVersionResource();
+
+			AssertVersionMetadata(expected);
 		}
 
 		[Test]
-		// ADMIT: VersionServices.EnsureLoaded lazy-loads the version resource on first property access when Bootstrap has
-		// not yet run.
-		// RCR: VersionServices.cs EnsureLoaded — drop the LoadVersionData() fallback → RED (_loaded stays false after
-		// reading all four accessors). 2026-08-02
-		public void AccessBeforeLoad_AutoLoads()
+		// ADMIT: An explicit synchronous load replaces previously cached version metadata.
+		// RCR: VersionServices.cs method:VersionServices.LoadVersionData — change `ApplyResourceAsset(textAsset, asyncContext: false);`
+		// to `// ApplyResourceAsset(textAsset, asyncContext: false);` → RED (internal version still contains cached:).
+		// The lazy-access test also failed because it uses the same loader. 2026-12-24
+		public void LoadVersionData_WithExistingCache_ReplacesItWithResourceMetadata()
 		{
-			Assert.IsFalse((bool)LoadedField.GetValue(null), "Precondition: SetUp resets _loaded to false");
+			var expected = ReadVersionResource();
+			var previous = new VersionServices.VersionData { BuildNumber = $"cached:{expected.BuildNumber}" };
 
-			Assert.DoesNotThrow(() => { var _ = VersionServices.VersionInternal; });
-			Assert.DoesNotThrow(() => { var _ = VersionServices.Branch; });
-			Assert.DoesNotThrow(() => { var _ = VersionServices.Commit; });
-			Assert.DoesNotThrow(() => { var _ = VersionServices.BuildNumber; });
+			ApplyVersionData(previous);
+			Assert.AreEqual(previous.BuildNumber, VersionServices.BuildNumber, "Precondition: observable cache differs from the resource.");
 
-			Assert.IsTrue((bool)LoadedField.GetValue(null), "Accessor should auto-trigger LoadVersionData via EnsureLoaded");
-		}
-
-		[Test]
-		// ADMIT: VersionServices.ApplyTextAsset flips _loaded once the version-data TextAsset has parsed.
-		// RCR: VersionServices.cs ApplyTextAsset — leave _loaded false on the success path → RED (the flag never flips).
-		// Broad: also reddens the auto-load and post-load accessor tests. 2026-08-02
-		public void LoadVersionData_Successfully_FlipsLoadedFlag()
-		{
 			VersionServices.LoadVersionData();
 
-			Assert.IsTrue((bool)LoadedField.GetValue(null), "Version data should be loaded after sync call");
-		}
-
-		[Test]
-		public void LoadVersionData_DoesNotThrow()
-		{
-			Assert.DoesNotThrow(() => VersionServices.LoadVersionData());
-		}
-
-		[Test]
-		// ADMIT: VersionServices.VersionInternal formats the loaded VersionData rather than returning a bare fallback.
-		// RCR: VersionServices.cs VersionInternal — return string.Empty on the loaded branch → RED (Assert.IsNotEmpty
-		// fails). 2026-08-02
-		public void AfterLoad_VersionInternal_ContainsExpectedParts()
-		{
-			VersionServices.LoadVersionData();
-
-			var version = VersionServices.VersionInternal;
-
-			Assert.IsNotNull(version);
-			Assert.IsNotEmpty(version);
-			Assert.IsTrue(version.Contains("."), "VersionInternal should contain version separators");
+			AssertVersionMetadata(expected);
 		}
 
 		[Test]
@@ -98,21 +65,6 @@ namespace GameLoversEditor.Services.Tests
 		}
 
 		[Test]
-		// ADMIT: VersionServices.BuildNumber surfaces the loaded VersionData.BuildNumber instead of the not-loaded
-		// fallback.
-		// RCR: VersionServices.cs BuildNumber — always return string.Empty → RED (Assert.IsNotEmpty fails). A6: assumes
-		// the host project's version-data.txt carries a non-empty build number. 2026-08-02
-		public void AfterLoad_BuildNumber_ReturnsNonEmptyString()
-		{
-			VersionServices.LoadVersionData();
-
-			var buildNumber = VersionServices.BuildNumber;
-
-			Assert.IsNotNull(buildNumber);
-			Assert.IsNotEmpty(buildNumber);
-		}
-
-		[Test]
 		// ADMIT: VersionServices.VersionExternal must forward Application.version verbatim, with no dependency on the
 		// version-data resource having been loaded.
 		// RCR: VersionServices.cs VersionExternal — `=> string.Empty;` → RED (AreEqual reports the project version
@@ -120,6 +72,28 @@ namespace GameLoversEditor.Services.Tests
 		public void VersionExternal_AlwaysAccessible_WithoutLoad()
 		{
 			Assert.AreEqual(Application.version, VersionServices.VersionExternal);
+		}
+
+		private static VersionServices.VersionData ReadVersionResource()
+		{
+			var resource = Resources.Load<TextAsset>(VersionServices.VersionDataFilename);
+			Assert.IsNotNull(resource, "The host must provide the version-data resource.");
+			try
+			{
+				return JsonUtility.FromJson<VersionServices.VersionData>(resource.text);
+			}
+			finally
+			{
+				Resources.UnloadAsset(resource);
+			}
+		}
+
+		private static void AssertVersionMetadata(VersionServices.VersionData expected)
+		{
+			Assert.AreEqual(VersionServices.FormatInternalVersion(expected), VersionServices.VersionInternal);
+			Assert.AreEqual(expected.BranchName, VersionServices.Branch);
+			Assert.AreEqual(expected.CommitHash, VersionServices.Commit);
+			Assert.AreEqual(expected.BuildNumber, VersionServices.BuildNumber);
 		}
 
 		private static void ApplyVersionData(VersionServices.VersionData versionData)
