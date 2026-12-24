@@ -22,7 +22,7 @@ Use Services when you want independently selectable application services without
 
 ## Install
 
-Use the 2.2.1 tag after publication. Unity does not resolve Git dependencies transitively. Add the required Git packages explicitly; Addressables, GameData, and UniTask are package-wide dependencies, including when you only use messaging. Addressables and the performance test framework resolve from the Unity registry.
+Unity does not resolve Git dependencies transitively. Add the required Git packages explicitly; Addressables, GameData, and UniTask are package-wide dependencies, including when you only use messaging. Addressables and the performance test framework resolve from the Unity registry.
 
 ```json
 {
