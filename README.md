@@ -30,10 +30,12 @@ Use the 2.2.1 tag after publication. Unity does not resolve Git dependencies tra
     "com.gamelovers.gamedata": "https://github.com/CoderGamester/Unity-GameData.git#1.1.0",
     "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask#2.5.11",
     "com.unity.modules.audio": "1.0.0",
-    "com.gamelovers.services": "https://github.com/CoderGamester/Unity-Services.git#2.2.1"
+    "com.gamelovers.services": "https://github.com/CoderGamester/Unity-Services.git#master"
   }
 }
 ```
+
+This example follows the release branch. To pin an exact version, replace `master` with a tag from [GitHub Releases](https://github.com/CoderGamester/Unity-Services/releases).
 
 ## First success
 
