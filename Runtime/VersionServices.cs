@@ -10,7 +10,7 @@ namespace GameLovers.Services
 	/// Service to manage the version of the application
 	/// </summary>
 	/// <remarks>
-	/// Potencial use cases is for version comparison & version check
+	/// Supports comparing the installed version with another version.
 	/// </remarks>
 	public static class VersionServices
 	{
@@ -91,14 +91,6 @@ namespace GameLovers.Services
 		private static VersionData _versionData;
 		private static bool _loaded;
 
-		// SubsystemRegistration ordering across assemblies is undefined, so a sibling SDK reading VersionInternal
-		// may still beat this; the accessors' EnsureLoaded fallback is what actually closes that race.
-		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-		private static void Bootstrap()
-		{
-			LoadVersionData();
-		}
-
 		/// <summary>
 		/// Load the internal version string from resources synchronously. Auto-invoked by
 		/// <see cref="Bootstrap"/> at <see cref="RuntimeInitializeLoadType.SubsystemRegistration"/>;
@@ -151,35 +143,6 @@ namespace GameLovers.Services
 			}
 		}
 
-		/// <summary>Parses version data from a caller-owned text asset.</summary>
-		internal static void ApplyTextAsset(TextAsset textAsset, bool asyncContext)
-		{
-			if (!textAsset)
-			{
-				Debug.LogError($"Could not {(asyncContext ? "async " : string.Empty)}load version data from Resources.");
-				_loaded = false;
-				return;
-			}
-
-			_versionData = JsonUtility.FromJson<VersionData>(textAsset.text);
-			_loaded = true;
-		}
-
-		private static void ApplyResourceAsset(TextAsset textAsset, bool asyncContext)
-		{
-			try
-			{
-				ApplyTextAsset(textAsset, asyncContext);
-			}
-			finally
-			{
-				if (textAsset)
-				{
-					Resources.UnloadAsset(textAsset);
-				}
-			}
-		}
-
 		/// <summary>
 		/// Requests to check if the provided version is newer compared to the local app version
 		/// </summary>
@@ -223,6 +186,49 @@ namespace GameLovers.Services
 			}
 
 			return version;
+		}
+
+		/// <summary>Parses version data from a caller-owned text asset.</summary>
+		internal static void ApplyTextAsset(TextAsset textAsset, bool asyncContext)
+		{
+			if (!textAsset)
+			{
+				Debug.LogError($"Could not {(asyncContext ? "async " : string.Empty)}load version data from Resources.");
+				_loaded = false;
+				return;
+			}
+
+			_versionData = JsonUtility.FromJson<VersionData>(textAsset.text);
+			_loaded = true;
+		}
+
+		internal static void ResetVersionData()
+		{
+			_versionData = default;
+			_loaded = false;
+		}
+
+		// SubsystemRegistration ordering across assemblies is undefined, so a sibling SDK reading VersionInternal
+		// may still beat this; the accessors' EnsureLoaded fallback is what actually closes that race.
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void Bootstrap()
+		{
+			LoadVersionData();
+		}
+
+		private static void ApplyResourceAsset(TextAsset textAsset, bool asyncContext)
+		{
+			try
+			{
+				ApplyTextAsset(textAsset, asyncContext);
+			}
+			finally
+			{
+				if (textAsset)
+				{
+					Resources.UnloadAsset(textAsset);
+				}
+			}
 		}
 
 		private static void EnsureLoaded()

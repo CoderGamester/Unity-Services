@@ -80,7 +80,7 @@ Benchmarks use the inverted check: removing the workload from the measured body 
 ## Cleanup
 
 - Dispose every `TickService` and `CoroutineService`, destroy pool sample GameObjects or dispose them with sample ownership, and call `MainInstaller.Clean()` after bindings.
-- Reset static `VersionServices` state in fixtures that change it. Never rely on domain reload between tests.
+- Use `VersionServices.ResetVersionData()` for fixtures that change its static cache. Assert the public version metadata after loading.
 
 ## Performance harness
 
