@@ -114,7 +114,7 @@ namespace GameLovers.Services
 			{
 				var textAsset = Resources.Load<TextAsset>(VersionDataFilename);
 
-				ApplyTextAsset(textAsset, asyncContext: false);
+				ApplyResourceAsset(textAsset, asyncContext: false);
 			}
 			catch (Exception e)
 			{
@@ -142,7 +142,7 @@ namespace GameLovers.Services
 
 				var textAsset = await source.Task;
 
-				ApplyTextAsset(textAsset, asyncContext: true);
+				ApplyResourceAsset(textAsset, asyncContext: true);
 			}
 			catch (Exception e)
 			{
@@ -151,7 +151,8 @@ namespace GameLovers.Services
 			}
 		}
 
-		private static void ApplyTextAsset(TextAsset textAsset, bool asyncContext)
+		/// <summary>Parses version data from a caller-owned text asset.</summary>
+		internal static void ApplyTextAsset(TextAsset textAsset, bool asyncContext)
 		{
 			if (!textAsset)
 			{
@@ -162,8 +163,21 @@ namespace GameLovers.Services
 
 			_versionData = JsonUtility.FromJson<VersionData>(textAsset.text);
 			_loaded = true;
+		}
 
-			Resources.UnloadAsset(textAsset);
+		private static void ApplyResourceAsset(TextAsset textAsset, bool asyncContext)
+		{
+			try
+			{
+				ApplyTextAsset(textAsset, asyncContext);
+			}
+			finally
+			{
+				if (textAsset)
+				{
+					Resources.UnloadAsset(textAsset);
+				}
+			}
 		}
 
 		/// <summary>

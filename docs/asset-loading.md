@@ -13,57 +13,49 @@ Addressables-based asset loading, typed by id and asset type, with optional edit
 - Assets must be registered via `AddConfigs`, `AddAssets`, or `AddAsset` before calling `RequestAsset` or `LoadSceneAsync<TId>` — throws `MissingMemberException` otherwise
 - `AddressablesAssetLoader` implements both `IAssetLoader` and `ISceneLoader`
 - `AssetConfigsScriptableObject<TId,TAsset>` inherits `AssetConfigsScriptableObjectBase<TId, AssetReference>` (not `<TId, TAsset>`) — the weak-link Addressables pattern; `TAsset` is captured only as `AssetType`
-- `UnloadAsset<T>` is synchronous and returns `void` — it only decrements the Addressables reference count for the given asset. Memory reclamation is the caller's responsibility: invoke `Resources.UnloadUnusedAssets()` at appropriate moments (scene transitions, boot, memory-pressure events). Unity also runs an unused-assets sweep automatically on `LoadSceneMode.Single` scene loads. For prefab instances returned by `InstantiateAsync`, `UnloadAsset` does not destroy the `GameObject`; call `Object.Destroy` separately if required.
+- Release assets returned by `LoadAssetAsync<T>` with `UnloadAsset`. Release prefab instances returned by `InstantiateAsync` with `Addressables.ReleaseInstance`, which also destroys the instance.
+
+Load by Addressables key when you already know the address:
 
 ```csharp
-using GameLovers.Services;
 using GameLovers.Services.AssetsImporter;
+using UnityEngine;
+using UnityEngine.AddressableAssets;
 
-// Low-level: load any asset by Addressables key directly
-var loader  = new AddressablesAssetLoader();
+var loader = new AddressablesAssetLoader();
 var texture = await loader.LoadAssetAsync<Texture2D>("Textures/hero_avatar");
 loader.UnloadAsset(texture);
 
-var instance = await loader.InstantiateAsync("Prefabs/Player");
-await loader.ReleaseInstanceAsync(instance);
-
-var scene = await loader.LoadSceneAsync("Scenes/MainMenu", LoadSceneMode.Single, activateOnLoad: true);
-await loader.UnloadSceneAsync(scene);
-
-// High-level: register configs and request by typed enum id
-public class AssetBootstrap
-{
-    public async void Init(
-        SpritesScriptableObject spriteConfigs,   // AssetConfigsScriptableObject<SpriteId, Sprite>
-        ScenesScriptableObject  sceneConfigs)    // AssetConfigsScriptableObject<SceneId, Scene>
-    {
-        var resolver = new AssetResolverService();
-
-        // Register weak-link configs from ScriptableObjects
-        resolver.AddConfigs(spriteConfigs);
-        resolver.AddConfigs(sceneConfigs);
-
-        // Load a sprite by typed id (loadAsynchronously: true, instantiate: false)
-        var sprite = await resolver.RequestAsset<SpriteId, Sprite>(
-            SpriteId.HeroAvatar, loadAsynchronously: true, instantiate: false);
-
-        // Load a scene
-        await resolver.LoadSceneAsync<SceneId>(
-            SceneId.MainMenu, LoadSceneMode.Single, activateOnLoad: true);
-
-        // Bulk-load all registered sprites at once
-        var allSprites = await resolver.LoadAllAssets<SpriteId, Sprite>();
-    }
-}
-
-// Define a ScriptableObject config container (one per asset type + id enum)
-[CreateAssetMenu(fileName = "SpritesConfig", menuName = "Configs/SpritesConfig")]
-public class SpritesScriptableObject : AssetConfigsScriptableObject<SpriteId, Sprite> { }
+var instance = await loader.InstantiateAsync("Prefabs/Player", parent: null, instantiateInWorldSpace: false);
+Addressables.ReleaseInstance(instance);
 ```
+
+Use the Asset Resolver sample's `SpriteConfigs` asset to look up a sprite by ID:
+
+```csharp
+using GameLovers.Services;
+using GameLovers.Services.Samples.AssetResolver;
+using UnityEngine;
+
+IAssetAdderService resolver = new AssetResolverService();
+resolver.AddConfigs(spriteConfigs);
+try
+{
+    var hero = await resolver.RequestAsset<SpriteId, Sprite>(SpriteId.Hero, instantiate: false);
+    Debug.Log(hero.name);
+}
+finally
+{
+    resolver.UnloadAssets<SpriteId, Sprite>(clearReferences: true);
+}
+```
+
+In the upcoming release, `LoadAllAssets<SpriteId, Sprite>()` reuses handles already loaded by the same resolver.
+Unload the resolved group when its owner finishes using it.
 
 ## Asset Import Pipeline (Editor)
 
-Editor tools live under `Tools → Assets Importer` and `Tools → AddressableIds Generator`.
+Editor tools live under `Tools → GameLovers → Assets Importer` and `Tools → GameLovers → Addressable Ids`.
 
 ```csharp
 // Implement a custom importer for a new asset type

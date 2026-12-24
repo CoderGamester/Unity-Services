@@ -20,6 +20,14 @@ namespace GameLoversEditor.Services.Tests
 			public int Value;
 		}
 
+		private static class OtherProfile
+		{
+			public sealed class PersistentData
+			{
+				public string Name;
+			}
+		}
+
 		private class TestableDataService : DataService
 		{
 			public int SaveCount;
@@ -234,6 +242,58 @@ namespace GameLoversEditor.Services.Tests
 			Assert.IsNull(new DataService(storage, "ProfileB").LoadData<PersistentData>().Name);
 			Assert.IsNull(new DataService(storage).LoadData<PersistentData>().Name);
 			Assert.AreEqual("A", new DataService(storage, "ProfileA").LoadData<PersistentData>().Name);
+		}
+
+		[TestCase(false)]
+		[TestCase(true)]
+		// ADMIT: DataService.SaveData and SaveAllData reject colliding type names before overwriting the old value.
+		// RCR: DataService.cs SaveData<T> — omit EnsureStorageKeyAvailable → RED (no exception for False). 2026-12-23
+		// RCR: DataService.cs SaveAllData — skip the collision throw → RED (no exception for True). 2026-12-23
+		public void Save_ConflictingTypes_LeavesLegacyDataUntouched(bool saveAll)
+		{
+			const string key = "Profile." + PersistentDataKey;
+			const string original = "{\"Name\":\"Saved\",\"Value\":7}";
+			var storage = new MemoryDataStorage();
+			var service = new DataService(storage, "Profile");
+
+			storage.Write(key, original);
+			service.AddOrReplaceData(Substitute.For<IDataMockup>());
+			service.AddOrReplaceData(new PersistentData { Name = "First" });
+			service.AddOrReplaceData(new OtherProfile.PersistentData { Name = "Other" });
+
+			var error = Assert.Throws<System.InvalidOperationException>(() =>
+			{
+				if (saveAll)
+				{
+					service.SaveAllData();
+				}
+				else
+				{
+					service.SaveData<OtherProfile.PersistentData>();
+				}
+			});
+
+			StringAssert.Contains($"'{key}'", error.Message);
+			StringAssert.Contains(typeof(PersistentData).FullName, error.Message);
+			StringAssert.Contains(typeof(OtherProfile.PersistentData).FullName, error.Message);
+			CollectionAssert.AreEquivalent(new[] { key }, storage.Values.Keys);
+			Assert.AreEqual(original, storage.Read(key));
+		}
+
+		[Test]
+		// ADMIT: DataService.LoadData refuses to deserialize a key already used by another loaded type.
+		// RCR: DataService.cs LoadData<T> — omit EnsureStorageKeyAvailable → RED (no exception). 2026-12-23
+		public void LoadData_KeyAlreadyOwnedByAnotherType_RejectsBeforeReading()
+		{
+			var storage = Substitute.For<IDataStorage>();
+			var service = new DataService(storage);
+			service.AddOrReplaceData(new PersistentData { Name = "First" });
+
+			var error = Assert.Throws<System.InvalidOperationException>(() => service.LoadData<OtherProfile.PersistentData>());
+
+			StringAssert.Contains($"'{PersistentDataKey}'", error.Message);
+			storage.DidNotReceive().Read(Arg.Any<string>());
+			Assert.IsFalse(service.HasData<OtherProfile.PersistentData>());
 		}
 	}
 }

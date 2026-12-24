@@ -87,6 +87,10 @@ Implement `IDataStorage` (`HasKey`, `Read`, `Write`, `Delete`; `Read` returns `n
 
 Changing the backend or the key prefix changes where `LoadData<T>` looks, so data saved under the old backend or prefix is not migrated automatically.
 
+The upcoming release detects save-key collisions between types used by the same `DataService`. Types with the same
+simple name share a key even if their namespaces differ. When two such types need persistence, put the new type in a
+service with a different key prefix so the existing type can keep its current key.
+
 ## IDataProvider vs IDataService
 
 | Interface | Methods | Use for |

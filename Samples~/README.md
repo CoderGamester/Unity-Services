@@ -1,6 +1,6 @@
 # Services Samples
 
-> **Unity compatibility:** Minimum Unity version `6000.0`; reference streams are `6000.0.x`, `6000.3.x`, and `6000.5.x`. Services is pipeline-neutral. See the [package compatibility matrix](../README.md#unity-compatibility).
+> **Unity compatibility:** Services is pipeline-neutral. See the [package compatibility matrix](../README.md#unity-compatibility).
 
 This folder contains the importable samples for the `com.gamelovers.services` package. Each sample is self-contained and demonstrates one cohesive slice of the package.
 

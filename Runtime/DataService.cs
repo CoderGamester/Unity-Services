@@ -92,22 +92,46 @@ namespace GameLovers.Services
 		/// <inheritdoc />
 		public void SaveData<T>() where T : class
 		{
-			Save(typeof(T), _data[typeof(T)]);
+			var type = typeof(T);
+			var data = _data[type];
+			var key = GetStorageKey(type);
+
+			EnsureStorageKeyAvailable(type, key);
+			Save(type, data, key);
 		}
 
 		/// <inheritdoc />
 		public void SaveAllData()
 		{
+			var owners = new Dictionary<string, Type>(StringComparer.Ordinal);
+
+			foreach (var type in _data.Keys)
+			{
+				var key = GetStorageKey(type);
+
+				if (owners.TryGetValue(key, out var owner))
+				{
+					throw StorageKeyCollision(key, type, owner);
+				}
+
+				owners.Add(key, type);
+			}
+
 			foreach (var data in _data)
 			{
-				Save(data.Key, data.Value);
+				Save(data.Key, data.Value, GetStorageKey(data.Key));
 			}
 		}
 
 		/// <inheritdoc />
 		public T LoadData<T>() where T : class
 		{
-			var json = _storage.Read(GetStorageKey(typeof(T)));
+			var type = typeof(T);
+			var key = GetStorageKey(type);
+
+			EnsureStorageKeyAvailable(type, key);
+
+			var json = _storage.Read(key);
 			var instance = string.IsNullOrEmpty(json) ? Activator.CreateInstance<T>() : JsonConvert.DeserializeObject<T>(json);
 
 			AddOrReplaceData(instance);
@@ -143,10 +167,25 @@ namespace GameLovers.Services
 		{
 		}
 
-		private void Save(Type type, object data)
+		private static InvalidOperationException StorageKeyCollision(string key, Type type, Type owner)
 		{
-			var key = GetStorageKey(type);
+			return new InvalidOperationException($"Storage key '{key}' is shared by '{owner.FullName}' and '{type.FullName}'. " +
+				"Use separate DataService instances with distinct key prefixes for these types.");
+		}
 
+		private void EnsureStorageKeyAvailable(Type type, string key)
+		{
+			foreach (var owner in _data.Keys)
+			{
+				if (owner != type && string.Equals(owner.Name, type.Name, StringComparison.Ordinal))
+				{
+					throw StorageKeyCollision(key, type, owner);
+				}
+			}
+		}
+
+		private void Save(Type type, object data, string key)
+		{
 			_storage.Write(key, JsonConvert.SerializeObject(data));
 			OnDataSaved(key, data, type);
 		}

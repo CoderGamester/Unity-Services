@@ -77,30 +77,24 @@ namespace GameLoversEditor.Services.Tests
 
 		[Test]
 		// ADMIT: VersionServices.Branch surfaces the loaded VersionData.BranchName instead of the not-loaded fallback.
-		// RCR: VersionServices.cs Branch — always return string.Empty → RED (Assert.IsNotEmpty fails). A6: assumes the
-		// host project's version-data.txt carries a non-empty branch. 2026-08-02
-		public void AfterLoad_Branch_ReturnsNonEmptyString()
+		// RCR: VersionServices.cs Branch — always return string.Empty → RED (expected the fixture branch). 2026-12-23
+		public void Branch_AfterApplyingVersionData_ReturnsBranchName()
 		{
-			VersionServices.LoadVersionData();
+			const string BranchName = "version-test-branch";
+			ApplyVersionData(new VersionServices.VersionData { BranchName = BranchName });
 
-			var branch = VersionServices.Branch;
-
-			Assert.IsNotNull(branch);
-			Assert.IsNotEmpty(branch);
+			Assert.AreEqual(BranchName, VersionServices.Branch);
 		}
 
 		[Test]
 		// ADMIT: VersionServices.Commit surfaces the loaded VersionData.CommitHash instead of the not-loaded fallback.
-		// RCR: VersionServices.cs Commit — always return string.Empty → RED (Assert.IsNotEmpty fails). A6: assumes the
-		// host project's version-data.txt carries a non-empty commit. 2026-08-02
-		public void AfterLoad_Commit_ReturnsNonEmptyString()
+		// RCR: VersionServices.cs Commit — always return string.Empty → RED (expected the fixture hash). 2026-12-23
+		public void Commit_AfterApplyingVersionData_ReturnsCommitHash()
 		{
-			VersionServices.LoadVersionData();
+			const string CommitHash = "ab12cd3";
+			ApplyVersionData(new VersionServices.VersionData { CommitHash = CommitHash });
 
-			var commit = VersionServices.Commit;
-
-			Assert.IsNotNull(commit);
-			Assert.IsNotEmpty(commit);
+			Assert.AreEqual(CommitHash, VersionServices.Commit);
 		}
 
 		[Test]
@@ -126,6 +120,19 @@ namespace GameLoversEditor.Services.Tests
 		public void VersionExternal_AlwaysAccessible_WithoutLoad()
 		{
 			Assert.AreEqual(Application.version, VersionServices.VersionExternal);
+		}
+
+		private static void ApplyVersionData(VersionServices.VersionData versionData)
+		{
+			var textAsset = new TextAsset(JsonUtility.ToJson(versionData));
+			try
+			{
+				VersionServices.ApplyTextAsset(textAsset, asyncContext: false);
+			}
+			finally
+			{
+				Object.DestroyImmediate(textAsset);
+			}
 		}
 	}
 }

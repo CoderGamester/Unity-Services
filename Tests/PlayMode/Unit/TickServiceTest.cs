@@ -196,15 +196,39 @@ namespace GameLoversEditor.Services.Tests
 		// at initialCount + 1 after Dispose). 2026-08-02
 		public IEnumerator Dispose_DestroysGameObject()
 		{
-			var initialCount = Object.FindObjectsByType<TickServiceMonoBehaviour>().Length;
+			var initialCount = FindActiveHosts().Length;
 			var tickService = new TickService();
 			
-			Assert.AreEqual(initialCount + 1, Object.FindObjectsByType<TickServiceMonoBehaviour>().Length);
+			Assert.AreEqual(initialCount + 1, FindActiveHosts().Length);
 			
 			tickService.Dispose();
 			yield return null; // Allow Destroy to complete
 			
-			Assert.AreEqual(initialCount, Object.FindObjectsByType<TickServiceMonoBehaviour>().Length);
+			Assert.AreEqual(initialCount, FindActiveHosts().Length);
+		}
+
+		[UnityTest]
+		// ADMIT: TickService.Dispose can be called after Unity destroys this owner's host.
+		// RCR: TickService.cs Dispose — remove the host validity guard → RED
+		// (repeated Dispose throws MissingReferenceException). 2026-12-23
+		public IEnumerator Dispose_AfterHostDestroyed_LeavesAnotherOwnerTicking()
+		{
+			var survivingHosts = FindActiveHosts().Length;
+			var survivingTicks = 0;
+			_tickService.SubscribeOnUpdate(_ => survivingTicks++);
+
+			var disposedService = new TickService();
+			disposedService.Dispose();
+			yield return null;
+			Assert.AreEqual(survivingHosts, FindActiveHosts().Length);
+
+			var ticksBeforeRepeatedDispose = survivingTicks;
+			Assert.DoesNotThrow(disposedService.Dispose);
+			yield return null;
+			yield return null;
+
+			Assert.AreEqual(ticksBeforeRepeatedDispose + 2, survivingTicks);
+			Assert.AreEqual(survivingHosts, FindActiveHosts().Length);
 		}
 
 		[UnityTest]
@@ -450,11 +474,20 @@ namespace GameLoversEditor.Services.Tests
 			var service1 = new TickService();
 			var service2 = new TickService();
 			
-			var objects = Object.FindObjectsByType<TickServiceMonoBehaviour>();
+			var objects = FindActiveHosts();
 			Assert.GreaterOrEqual(objects.Length, 2);
 			
 			service1.Dispose();
 			service2.Dispose();
+		}
+
+		private static TickServiceMonoBehaviour[] FindActiveHosts()
+		{
+#if UNITY_6000_4_OR_NEWER
+			return Object.FindObjectsByType<TickServiceMonoBehaviour>();
+#else
+			return Object.FindObjectsByType<TickServiceMonoBehaviour>(FindObjectsSortMode.None);
+#endif
 		}
 	}
 }
