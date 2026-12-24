@@ -189,7 +189,10 @@ namespace GameLovers.Services
 
 			foreach (var pair in dictionary)
 			{
-				var operation = pair.Value.LoadAssetAsync<TAsset>();
+				var assetReference = pair.Value;
+				var operation = assetReference.OperationHandle.IsValid()
+					? assetReference.OperationHandle.Convert<TAsset>()
+					: assetReference.LoadAssetAsync<TAsset>();
 				var id = pair.Key;
 				var task = operation.ToUniTask().ContinueWith(result =>
 				{
@@ -206,12 +209,6 @@ namespace GameLovers.Services
 			}
 
 			await UniTask.WhenAll(tasks);
-
-			/* Keep the code in case some asset types don't work with the code above
-			foreach (var pair in dictionary)
-			{
-				list.Add(new Pair<TId, TAsset>(pair.Key, pair.Value.OperationHandle.Convert<TAsset>().Result));
-			}*/
 
 			return list;
 		}

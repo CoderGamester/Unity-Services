@@ -4,6 +4,20 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+**Changed**:
+- Declared the Unity Audio module dependency and raised the UniTask minimum to 2.5.11 for Unity 6.7.
+
+**Fixed**:
+- Bulk asset loading reuses cached Addressables handles and reports each loaded asset through its callback.
+- Reports colliding save keys before loading or writing two data types with the same name in one service.
+- Removes stale tick hosts when Unity recompiles scripts during Play Mode. Disposing an already destroyed tick host is safe.
+- Assigned distinct asset identifiers to the Asset Resolver sample setup script and README so the sample imports without conflicts.
+
+**Docs**:
+- Documented the Input System and TMP setup for both samples and the Physics module required by Services Playground.
+
 ## [2.2.0] - 2026-10-17
 
 **New**:

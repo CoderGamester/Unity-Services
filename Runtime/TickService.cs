@@ -128,9 +128,7 @@ namespace GameLovers.Services
 			Object.DontDestroyOnLoad(gameObject);
 
 			_tickObject = gameObject.AddComponent<TickServiceMonoBehaviour>();
-			_tickObject.OnUpdate = OnUpdate;
-			_tickObject.OnFixedUpdate = OnFixedUpdate;
-			_tickObject.OnLateUpdate = OnLateUpdate;
+			_tickObject.Bind(OnUpdate, OnFixedUpdate, OnLateUpdate);
 		}
 
 		/// <summary>
@@ -139,7 +137,10 @@ namespace GameLovers.Services
 		/// </summary>
 		public void Dispose()
 		{
-			Object.Destroy(_tickObject.gameObject);
+			if (_tickObject != null)
+			{
+				Object.Destroy(_tickObject.gameObject);
+			}
 
 			_onUpdateList.Clear();
 			_onFixedUpdateList.Clear();
@@ -413,21 +414,43 @@ namespace GameLovers.Services
 	/// </summary>
 	public class TickServiceMonoBehaviour : MonoBehaviour
 	{
+		[SerializeField] private bool _ownedByTickService;
+
 		public Action OnUpdate;
 		public Action OnFixedUpdate;
 		public Action OnLateUpdate;
 
+		private void OnEnable()
+		{
+			// Unity restores the host after script reload without restoring its delegates.
+			if (_ownedByTickService && OnUpdate == null && OnFixedUpdate == null && OnLateUpdate == null)
+			{
+				Destroy(gameObject);
+			}
+		}
+
 		private void Update()
 		{
-			OnUpdate();
+			OnUpdate?.Invoke();
 		}
+
 		private void FixedUpdate()
 		{
-			OnFixedUpdate();
+			OnFixedUpdate?.Invoke();
 		}
+
 		private void LateUpdate()
 		{
-			OnLateUpdate();
+			OnLateUpdate?.Invoke();
+		}
+
+		/// <summary>Assigns the callbacks of the service that owns this host.</summary>
+		internal void Bind(Action update, Action fixedUpdate, Action lateUpdate)
+		{
+			OnUpdate = update;
+			OnFixedUpdate = fixedUpdate;
+			OnLateUpdate = lateUpdate;
+			_ownedByTickService = true;
 		}
 	}
 }

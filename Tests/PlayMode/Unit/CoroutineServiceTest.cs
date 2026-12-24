@@ -185,7 +185,7 @@ namespace GameLoversEditor.Services.Tests
 		public IEnumerator StopCoroutine_AfterServiceObjectDestroyed_DoesNotThrowMissingReference()
 		{
 			var coroutine = _coroutineService.StartCoroutine(TestCoroutine(5));
-			var host = Object.FindObjectsByType<CoroutineServiceMonoBehaviour>()[0];
+			var host = FindActiveHosts()[0];
 
 			Object.Destroy(host.gameObject);
 
@@ -200,19 +200,19 @@ namespace GameLoversEditor.Services.Tests
 		// stays at initialCount + 1). 2026-08-02
 		public IEnumerator Dispose_DestroysHostGameObject()
 		{
-			var initialCount = Object.FindObjectsByType<CoroutineServiceMonoBehaviour>().Length;
+			var initialCount = FindActiveHosts().Length;
 			var service = new CoroutineService();
 
 			Assert.AreEqual(
 				initialCount + 1,
-				Object.FindObjectsByType<CoroutineServiceMonoBehaviour>().Length);
+				FindActiveHosts().Length);
 
 			service.Dispose();
 			yield return null;
 
 			Assert.AreEqual(
 				initialCount,
-				Object.FindObjectsByType<CoroutineServiceMonoBehaviour>().Length);
+				FindActiveHosts().Length);
 		}
 
 		[UnityTest]
@@ -413,6 +413,15 @@ namespace GameLoversEditor.Services.Tests
 
 			Assert.AreEqual(mutatedValue, observed);
 			Assert.AreEqual(mutatedValue, asyncCoroutine.Data);
+		}
+
+		private static CoroutineServiceMonoBehaviour[] FindActiveHosts()
+		{
+#if UNITY_6000_4_OR_NEWER
+			return Object.FindObjectsByType<CoroutineServiceMonoBehaviour>();
+#else
+			return Object.FindObjectsByType<CoroutineServiceMonoBehaviour>(FindObjectsSortMode.None);
+#endif
 		}
 	}
 }

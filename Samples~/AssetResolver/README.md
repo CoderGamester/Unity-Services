@@ -1,6 +1,10 @@
 # Asset Resolver (Sample)
 
-> **Unity compatibility:** Minimum Unity version `6000.0`; reference streams are `6000.0.x`, `6000.3.x`, and `6000.5.x`. Services is pipeline-neutral. See the [package compatibility matrix](../../README.md#unity-compatibility).
+> **Unity compatibility:** Services is pipeline-neutral. See the [package compatibility matrix](../../README.md#unity-compatibility).
+
+Install the Input System package before importing this sample, and import **TMP Essential Resources**
+from **Window → TextMeshPro** before opening the scene. The sample supports either active input mode
+when the Input System package is installed.
 
 A focused demo of `AssetResolverService` end-to-end: register a typed-config ScriptableObject, request an asset by id-enum, unload references when done.
 

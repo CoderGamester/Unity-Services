@@ -1,6 +1,11 @@
 # Services Playground (Sample)
 
-> **Unity compatibility:** Minimum Unity version `6000.0`; reference streams are `6000.0.x`, `6000.3.x`, and `6000.5.x`. Services is pipeline-neutral. See the [package compatibility matrix](../../README.md#unity-compatibility).
+> **Unity compatibility:** Services is pipeline-neutral. See the [package compatibility matrix](../../README.md#unity-compatibility).
+
+Install the Input System package and enable the built-in Physics module
+(`com.unity.modules.physics` 1.0.0) before importing this sample. Physics is used by the bullet pool demo.
+Import **TMP Essential Resources** from **Window → TextMeshPro** before opening the scene.
+The sample supports either active input mode when the Input System package is installed.
 
 A single-scene, zero-Addressables walk-through that wires every foundation service via `MainInstaller`. Press Play and 10 of the 13 tabs in the **Services Explorer** light up with realistic state.
 
@@ -13,7 +18,8 @@ A single-scene, zero-Addressables walk-through that wires every foundation servi
 1. Open `ServicesPlayground.unity` (the only scene in this sample folder).
 2. Press **Play**.
 
-The scene contains a single `Bootstrap` GameObject with two MonoBehaviours: `ServicesBootstrap` (binds every service via `MainInstaller`) and `ServicesPlaygroundUI` (builds the entire uGUI Canvas + buttons + log + live-status panel at runtime). The bullet pool's "sample entity" is generated programmatically as a sphere primitive — there is no prefab asset to wire up.
+The scene binds the services through `ServicesBootstrap` and connects the included Playground Canvas prefab
+through `ServicesPlaygroundUI`. The bullet pool can generate a sphere if you leave its sample prefab field empty.
 
 ---
 

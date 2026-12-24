@@ -10,7 +10,11 @@ Centralized control over Unity's update cycle.
 - `deltaTime > 0` enables rate-limited (buffered) ticking; `timeOverflowToNextTick` carries overflow to reduce drift
 - `realTime=true` uses `Time.realtimeSinceStartup`; `false` (default) uses `Time.time`
 - Does **not** enforce a singleton — constructing multiple instances creates multiple host GameObjects
-- Call `Dispose()` to tear down the host GameObject (tests, game reset, domain reload)
+- Call `Dispose()` to tear down the host GameObject. Repeated disposal is safe.
+
+If the Unity Editor recompiles scripts while Play Mode continues, the service's previous host is removed.
+Managed subscriptions are lost across the reload. Recreate the service and subscribe again from the owner's
+`OnEnable` callback, then dispose the service from `OnDisable`.
 
 ```csharp
 public class GameController : IDisposable
