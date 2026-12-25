@@ -15,11 +15,10 @@ namespace GameLoversEditor.Services.Tests
 		private class TestAssetConfigs : AssetConfigsScriptableObject<int, Sprite> { }
 
 		[Test]
-		// ADMIT: AssetConfigsScriptableObjectBase<TId,TAsset>.OnAfterDeserialize projects the serialized Configs list into
-		// ConfigsDictionary.
-		// RCR: AssetConfigsScriptableObject.cs OnAfterDeserialize — drop the per-pair `dictionary.Add` → RED
-		// (ConfigsDictionary.Count is 0, not 2). 2026-08-02
-		public void OnAfterDeserialize_RebuildsDictionaryFromConfigs()
+		// ADMIT: ConfigsDictionary must expose the asset reference stored for each configured key.
+		// RCR: AssetConfigsScriptableObject.cs BuildLookup — remove `dictionary.Add(entry.Key, entry.Value);`
+		// → RED (Count is 0, expected 2). 2026-12-25
+		public void ConfigsDictionary_PopulatedList_ReturnsEveryAsset()
 		{
 			var so = ScriptableObject.CreateInstance<TestAssetConfigs>();
 
@@ -40,5 +39,41 @@ namespace GameLoversEditor.Services.Tests
 
 			Object.DestroyImmediate(so);
 		}
+
+		[TestCase(false)]
+		[TestCase(true)]
+		// ADMIT: Asset config lookups must follow the list after repopulating or replacing it.
+		// RCR: AssetConfigsScriptableObject.cs ConfigsDictionary — restore the deserialization-only snapshot
+		// → RED in both cases (lookup returned the original AssetReference). 2026-12-25
+		public void ConfigsDictionary_ListChanges_ReturnsCurrentAsset(bool replaceList)
+		{
+			var asset = ScriptableObject.CreateInstance<TestAssetConfigs>();
+			try
+			{
+				var original = new AssetReference();
+				var replacement = new AssetReference();
+				var entry = new Pair<int, AssetReference>(1, replacement);
+				asset.Configs = new List<Pair<int, AssetReference>> { new Pair<int, AssetReference>(1, original) };
+				asset.OnAfterDeserialize();
+				Assert.AreSame(original, asset.ConfigsDictionary[1]);
+
+				if (replaceList)
+				{
+					asset.Configs = new List<Pair<int, AssetReference>> { entry };
+				}
+				else
+				{
+					asset.Configs.Clear();
+					asset.Configs.Add(entry);
+				}
+
+				Assert.AreSame(replacement, asset.ConfigsDictionary[1]);
+			}
+			finally
+			{
+				Object.DestroyImmediate(asset);
+			}
+		}
+
 	}
 }

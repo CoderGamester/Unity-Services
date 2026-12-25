@@ -49,28 +49,25 @@ namespace GameLovers.Services.AssetsImporter
 			set => _configs = value;
 		}
 
-		/// <summary>
-		/// Requests the assets configs as a read only dictionary
-		/// </summary>
-		public IReadOnlyDictionary<TId, TAsset> ConfigsDictionary { get; private set; }
+		/// <summary>Builds a read-only lookup of the current list. Reuse the snapshot for multiple queries.</summary>
+		public IReadOnlyDictionary<TId, TAsset> ConfigsDictionary =>
+			new ReadOnlyDictionary<TId, TAsset>(BuildLookup());
 
 		/// <inheritdoc />
-		public void OnBeforeSerialize()
-		{
-			// Do Nothing
-		}
+		public void OnBeforeSerialize() {}
 
 		/// <inheritdoc />
-		public virtual void OnAfterDeserialize()
-		{
-			var dictionary = new Dictionary<TId, TAsset>();
+		public virtual void OnAfterDeserialize() => BuildLookup();
 
-			foreach (var config in Configs)
+		private Dictionary<TId, TAsset> BuildLookup()
+		{
+			var dictionary = new Dictionary<TId, TAsset>(_configs.Count);
+			foreach (var entry in _configs)
 			{
-				dictionary.Add(config.Key, config.Value);
+				dictionary.Add(entry.Key, entry.Value);
 			}
 
-			ConfigsDictionary = new ReadOnlyDictionary<TId, TAsset>(dictionary);
+			return dictionary;
 		}
 	}
 
