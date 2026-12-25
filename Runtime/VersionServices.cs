@@ -25,7 +25,9 @@ namespace GameLovers.Services
 		{
 			public string CommitHash;
 			public string BranchName;
+			/// <summary>Identifies store and development builds as <c>prod</c> and <c>dev</c>.</summary>
 			public string BuildType;
+			/// <summary>The build identifier stored as text.</summary>
 			public string BuildNumber;
 		}
 

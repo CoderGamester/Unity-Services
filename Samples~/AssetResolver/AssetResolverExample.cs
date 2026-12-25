@@ -55,15 +55,7 @@ namespace GameLovers.Services.Samples.AssetResolver
 			EnsureInputModuleOnEventSystem();
 		}
 
-		/// <summary>
-		/// Ensures the scene's <see cref="EventSystem"/> has an input module compatible with the
-		/// project's Active Input Handling setting. Editor-time scene generation defaults to
-		/// <see cref="StandaloneInputModule"/> (legacy); this swaps to
-		/// <c>InputSystemUIInputModule</c> when the New Input System is the active package
-		/// (<c>ENABLE_INPUT_SYSTEM</c> is defined). Without this swap, the legacy module would
-		/// throw <c>InvalidOperationException</c> on <c>UnityEngine.Input.mousePosition</c>
-		/// every frame under New-Input-only.
-		/// </summary>
+		// The default legacy module reads the old input API, which throws in projects using only the new Input System.
 		private static void EnsureInputModuleOnEventSystem()
 		{
 			var es = FindAnyObjectByType<EventSystem>();
@@ -137,7 +129,6 @@ namespace GameLovers.Services.Samples.AssetResolver
 			MainInstaller.Clean();
 		}
 
-		// ---------------- Button handlers ----------------
 
 		public void Btn_LoadHero()  => Load(SpriteId.Hero).Forget();
 		public void Btn_LoadCoin()  => Load(SpriteId.Coin).Forget();
@@ -146,7 +137,7 @@ namespace GameLovers.Services.Samples.AssetResolver
 		/// <summary>
 		/// Opens the Services Explorer focused on the Asset Resolver tab. Routed via the
 		/// sample editor assembly's menu item so this runtime script never has to take a
-		/// reference on the package's editor assembly (see services package AGENTS.md §4).
+		/// reference on the package’s Editor assembly.
 		/// </summary>
 		public void Btn_OpenExplorer()
 		{
@@ -177,7 +168,6 @@ namespace GameLovers.Services.Samples.AssetResolver
 			SetStatus("Unloaded all sprites (references kept; LoadAsset would re-fetch from Addressables).");
 		}
 
-		// ---------------- Loading ----------------
 
 		private async UniTask Load(SpriteId id)
 		{
@@ -209,7 +199,6 @@ namespace GameLovers.Services.Samples.AssetResolver
 			}
 		}
 
-		// ---------------- Logging ----------------
 
 		private void SetStatus(string text)
 		{

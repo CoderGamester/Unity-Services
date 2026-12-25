@@ -329,14 +329,14 @@ namespace GameLovers.Services
 			index1 = index1 < StateLength ? index1 : 1;
 			index2 = index2 < StateLength ? index2 : 1;
 
-			var ret = rndState[index1] - rndState[index2];
+			var difference = rndState[index1] - rndState[index2];
 
-			ret = ret < 0 ? ret + int.MaxValue : ret;
+			difference = difference < 0 ? difference + int.MaxValue : difference;
 
-			rndState[index1] = ret;
+			rndState[index1] = difference;
 			rndState[ValueIndex] = index1;
 
-			return ret;
+			return difference;
 		}
 	}
 }

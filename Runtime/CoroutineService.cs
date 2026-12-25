@@ -111,7 +111,7 @@ namespace GameLovers.Services
 
 #if UNITY_EDITOR
 		private readonly List<IAsyncCoroutine> _activeAsyncCoroutines = new List<IAsyncCoroutine>();
-		/// <summary>Async coroutines still running. Editor introspection only — see AGENTS.md §4.</summary>
+		/// <summary>Async coroutines still running.</summary>
 		internal IReadOnlyList<IAsyncCoroutine> ActiveAsyncCoroutines => _activeAsyncCoroutines;
 #endif
 
@@ -206,18 +206,6 @@ namespace GameLovers.Services
 			return asyncCoroutine;
 		}
 
-#if UNITY_EDITOR
-		// Editor-only tracking. Uses the AsyncCoroutine.InternalCleanup event (separate from
-		// the user-facing _onComplete) so user callbacks set via OnComplete(...) are not
-		// overwritten by tracking-removal lambdas, and tracking removal still fires when the
-		// coroutine is stopped via IAsyncCoroutine.StopCoroutine(...).
-		private void TrackForEditor(AsyncCoroutine asyncCoroutine)
-		{
-			_activeAsyncCoroutines.Add(asyncCoroutine);
-			asyncCoroutine.InternalCleanup += () => _activeAsyncCoroutines.Remove(asyncCoroutine);
-		}
-#endif
-
 		/// <inheritdoc />
 		public void StopCoroutine(Coroutine coroutine)
 		{
@@ -240,6 +228,18 @@ namespace GameLovers.Services
 			_serviceObject.StopAllCoroutines();
 		}
 
+#if UNITY_EDITOR
+		// Editor-only tracking. Uses the AsyncCoroutine.InternalCleanup event (separate from
+		// the user-facing _onComplete) so user callbacks set via OnComplete(...) are not
+		// overwritten by tracking-removal lambdas, and tracking removal still fires when the
+		// coroutine is stopped via IAsyncCoroutine.StopCoroutine(...).
+		private void TrackForEditor(AsyncCoroutine asyncCoroutine)
+		{
+			_activeAsyncCoroutines.Add(asyncCoroutine);
+			asyncCoroutine.InternalCleanup += () => _activeAsyncCoroutines.Remove(asyncCoroutine);
+		}
+#endif
+
 		private static IEnumerator InternalCoroutine(IEnumerator routine, ICompleteCoroutine completed)
 		{
 			yield return routine;
@@ -254,7 +254,6 @@ namespace GameLovers.Services
 			completed.Completed();
 		}
 		
-		#region Private Interfaces
 		
 		private interface ICompleteCoroutine
 		{
@@ -358,7 +357,6 @@ namespace GameLovers.Services
 			}
 		}
 		
-		#endregion
 	}
 
 	/// <summary>

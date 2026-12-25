@@ -58,7 +58,7 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 		private const string SpriteConfigsFileName = "SpriteConfigs.asset";
 
 		// Order matches SpriteId enum values: Hero=0, Coin=1, Enemy=2 (per Samples~/AssetResolver/SpriteId.cs).
-		private static readonly string[] CanonicalNames = { "Hero", "Coin", "Enemy" };
+		private static readonly string[] _canonicalNames = { "Hero", "Coin", "Enemy" };
 
 		/// <summary>
 		/// Manual entry point — exposed via menu. Logs a summary even when nothing changed.
@@ -72,9 +72,7 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 		/// <summary>
 		/// Opens the Services Explorer focused on the Asset Resolver tab. Sample-scoped
 		/// indirection used by <c>AssetResolverExample.Btn_OpenExplorer</c> so the sample's
-		/// runtime assembly never has to take a reference on
-		/// <c>GameLovers.Services.Editor</c> (per services package AGENTS.md §4 — same
-		/// pattern as <c>AssetConfigsScriptableObjectEditor</c>'s sample-scoped refresh button).
+		/// runtime assembly does not depend on the package’s Editor assembly.
 		/// </summary>
 		[MenuItem("Tools/GameLovers/Samples/Asset Resolver/Open in Explorer")]
 		public static void MenuOpenInExplorer()
@@ -91,15 +89,7 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			RunSetup(silent: true);
 		}
 
-		/// <summary>
-		/// Safety net for the chicken-and-egg of UPM sample import: when the user first imports
-		/// the sample, the sprites + this script land in the same import batch, but
-		/// <see cref="AssetResolverSampleAssetPostprocessor.OnPostprocessAllAssets"/> only fires
-		/// for that batch BEFORE this script compiles — so the post-processor misses the first
-		/// import. <see cref="InitializeOnLoadMethodAttribute"/> runs on every domain reload after
-		/// compile, defers via <see cref="EditorApplication.delayCall"/>, and short-circuits silently
-		/// once the sample is already wired (idempotent — repeat reloads are no-ops).
-		/// </summary>
+		// The first sample import happens before this postprocessor compiles. Retry after the editor finishes reloading.
 		[InitializeOnLoadMethod]
 		private static void OnDomainReload()
 		{
@@ -155,7 +145,7 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			try
 			{
 				AssetDatabase.StartAssetEditing();
-				renamed = RenameToCanonical(spriteGuids, CanonicalNames);
+				renamed = RenameToCanonical(spriteGuids, _canonicalNames);
 			}
 			finally
 			{
@@ -224,7 +214,6 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			}
 		}
 
-		// ---------------- Sample-root location ----------------
 
 		private static string FindSampleRoot()
 		{
@@ -270,7 +259,6 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			return null;
 		}
 
-		// ---------------- Renaming ----------------
 
 		private static int RenameToCanonical(string[] spriteGuids, string[] expected)
 		{
@@ -351,14 +339,13 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			return false;
 		}
 
-		// ---------------- SpriteConfigs wiring ----------------
 
 		private static int WireSpriteConfigs(
 			AssetConfigsScriptableObject configsAsset,
 			Dictionary<string, string> nameToGuid)
 		{
-			var so = new SerializedObject(configsAsset);
-			var configsProp = so.FindProperty("_configs");
+			var serializedConfig = new SerializedObject(configsAsset);
+			var configsProp = serializedConfig.FindProperty("_configs");
 			if (configsProp == null || !configsProp.isArray)
 			{
 				return 0;
@@ -366,16 +353,16 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 
 			var changes = 0;
 
-			for (var i = 0; i < CanonicalNames.Length; i++)
+			for (var i = 0; i < _canonicalNames.Length; i++)
 			{
-				var canonical = CanonicalNames[i];
+				var canonical = _canonicalNames[i];
 				if (!nameToGuid.TryGetValue(canonical, out var spriteGuid))
 				{
 					continue;
 				}
 
-				var idx = FindOrInsertEntryWithKey(configsProp, i);
-				var element = configsProp.GetArrayElementAtIndex(idx);
+				var entryIndex = FindOrInsertEntryWithKey(configsProp, i);
+				var element = configsProp.GetArrayElementAtIndex(entryIndex);
 				var keyProp = element.FindPropertyRelative("Key");
 				var valueProp = element.FindPropertyRelative("Value");
 				var guidProp = valueProp?.FindPropertyRelative("m_AssetGUID");
@@ -417,7 +404,7 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 
 			if (changes > 0)
 			{
-				so.ApplyModifiedPropertiesWithoutUndo();
+				serializedConfig.ApplyModifiedPropertiesWithoutUndo();
 				EditorUtility.SetDirty(configsAsset);
 				AssetDatabase.SaveAssetIfDirty(configsAsset);
 			}
@@ -438,10 +425,10 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			}
 
 			configsProp.InsertArrayElementAtIndex(configsProp.arraySize);
-			var idx = configsProp.arraySize - 1;
+			var entryIndex = configsProp.arraySize - 1;
 
 			// Clear inserted slot — InsertArrayElementAtIndex copies the previous element.
-			var inserted = configsProp.GetArrayElementAtIndex(idx);
+			var inserted = configsProp.GetArrayElementAtIndex(entryIndex);
 			var insertedKey = inserted.FindPropertyRelative("Key");
 			if (insertedKey != null)
 			{
@@ -453,7 +440,7 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			{
 				insertedGuid.stringValue = string.Empty;
 			}
-			return idx;
+			return entryIndex;
 		}
 	}
 

@@ -6,9 +6,7 @@ using UnityEngine;
 
 namespace GameLovers.Services.AssetsImporter
 {
-	/// <summary>
-	/// This interface allows to wrap the asset loading scheme into an object reference
-	/// </summary>
+	/// <summary>Loads assets, instantiates prefabs, and releases asset references.</summary>
 	public interface IAssetLoader
 	{
 		/// <summary>
@@ -31,11 +29,9 @@ namespace GameLovers.Services.AssetsImporter
 			Action<GameObject> onCompleteCallback = null);
 
 		/// <summary>
-		/// Loads and instantiates the prefab in the given <paramref name="key"/> with the given <paramref name="position"/>,
-		/// the given <paramref name="rotation"/> & the given <paramref name="parent"/>.
-		/// To help the execution of this method is recommended to request the asset path from an <seealso cref="AddressableConfig"/>.
-		/// Invokes <paramref name="onCompleteCallback"/> when the asset is instantiated.
-		/// This method can be controlled in an async method and returns the prefab instantiated
+		/// Instantiates the prefab identified by <paramref name="key"/> with the supplied
+		/// <paramref name="position"/>, <paramref name="rotation"/>, and <paramref name="parent"/>.
+		/// Passes the instance to <paramref name="onCompleteCallback"/> and returns it on success.
 		/// </summary>
 		UniTask<GameObject> InstantiateAsync(object key, Vector3 position, Quaternion rotation, Transform parent, 
 			Action<GameObject> onCompleteCallback = null);

@@ -104,6 +104,19 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			}
 		}
 
+		// Forcibly clear the pool list synchronously when the user stops play mode.
+		// Belt-and-braces against bootstraps that fail to dispose IPoolService / call
+		// MainInstaller.Clean() in OnDestroy — without this the static MainInstaller
+		// would surface stale pools (and their spawned-readonly counts) until the next
+		// play session.
+		/// <inheritdoc />
+		protected override void OnExitingPlayMode()
+		{
+			_countLabel.text = "Pools: 0";
+			_list.Clear();
+			_list.Add(MakeEmptyLabel());
+		}
+
 		private static int GetSpawnedCount(IObjectPool pool, Type entityType)
 		{
 			try
@@ -171,19 +184,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			var method = typeof(PoolService).GetMethod("RemovePool")?.MakeGenericMethod(entityType);
 			method?.Invoke(poolService, null);
 			Refresh();
-		}
-
-		// Forcibly clear the pool list synchronously when the user stops play mode.
-		// Belt-and-braces against bootstraps that fail to dispose IPoolService / call
-		// MainInstaller.Clean() in OnDestroy — without this the static MainInstaller
-		// would surface stale pools (and their spawned-readonly counts) until the next
-		// play session.
-		/// <inheritdoc />
-		protected override void OnExitingPlayMode()
-		{
-			_countLabel.text = "Pools: 0";
-			_list.Clear();
-			_list.Add(MakeEmptyLabel());
 		}
 
 		private void OnClearAllPools()

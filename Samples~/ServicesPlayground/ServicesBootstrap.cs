@@ -91,17 +91,7 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			return _bulletPrefab;
 		}
 
-		/// <summary>
-		/// Tints the runtime-generated bullet prefab a bright orange and turns on emission
-		/// so the sphere remains visible without any scene lighting setup. The Lit shader
-		/// (URP / HDRP / Built-in Standard) renders close to black under a fresh empty
-		/// scene, which made the pool demo look broken even though the spawns were working.
-		///
-		/// We set:
-		/// - <c>_BaseColor</c> (URP / HDRP Lit) and <c>_Color</c> (Built-in Standard) for the diffuse tint.
-		/// - <c>_EmissionColor</c> + <c>_EMISSION</c> keyword so the sphere self-illuminates regardless of lights.
-		/// - <c>globalIlluminationFlags = None</c> so the editor doesn't try to bake the runtime color.
-		/// </summary>
+		// Emission keeps the runtime-generated bullet visible in scenes without lights.
 		private static void ApplyBulletMaterialColor(GameObject go)
 		{
 			var renderer = go.GetComponent<MeshRenderer>();

@@ -11,7 +11,7 @@ namespace GameLovers.Services
 	{
 		private readonly IDictionary<Type, IObjectPool> _pools = new Dictionary<Type, IObjectPool>();
 
-		/// <summary>Registered pools, one per pooled type. Editor introspection only — see AGENTS.md §4.</summary>
+		/// <summary>Registered pools, one per pooled type.</summary>
 		internal IReadOnlyDictionary<Type, IObjectPool> Pools => (IReadOnlyDictionary<Type, IObjectPool>)_pools;
 
 		/// <inheritdoc />
@@ -28,11 +28,11 @@ namespace GameLovers.Services
 		/// <inheritdoc />
 		public bool TryGetPool<T>(out IObjectPool<T> pool) where T : class
 		{
-			var ret = _pools.TryGetValue(typeof(T), out var innerPool);
+			var found = _pools.TryGetValue(typeof(T), out var registeredPool);
 
-			pool = innerPool as IObjectPool<T>;
+			pool = registeredPool as IObjectPool<T>;
 
-			return ret;
+			return found;
 		}
 
 		/// <inheritdoc />
@@ -74,11 +74,11 @@ namespace GameLovers.Services
 		/// <inheritdoc />
 		public IDictionary<Type, IObjectPool> Clear()
 		{
-			var ret = new Dictionary<Type, IObjectPool>(_pools);
+			var pools = new Dictionary<Type, IObjectPool>(_pools);
 
 			_pools.Clear();
 
-			return ret;
+			return pools;
 		}
 
 		/// <inheritdoc />
