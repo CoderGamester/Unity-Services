@@ -61,7 +61,7 @@ namespace GameLovers.Services
 		private readonly IDataStorage _storage;
 		private readonly string _keyPrefix;
 
-		/// <summary>The in-memory store, keyed by data type. Editor introspection only — see AGENTS.md §4.</summary>
+		/// <summary>The in-memory store, keyed by data type.</summary>
 		internal IReadOnlyDictionary<Type, object> DataEntries => (IReadOnlyDictionary<Type, object>)_data;
 
 		/// <summary>The storage this service persists to. Editor introspection only.</summary>

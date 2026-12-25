@@ -13,7 +13,7 @@ namespace GameLovers.Services
 		private static readonly Installer _installer = new Installer();
 
 		/// <summary>
-		/// The single installer this static facade wraps. Editor introspection only — see AGENTS.md §4.
+		/// The single installer this static facade wraps.
 		/// </summary>
 		internal static Installer InstallerInstance => _installer;
 

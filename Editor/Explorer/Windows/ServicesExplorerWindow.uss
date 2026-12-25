@@ -9,7 +9,6 @@
     flex-grow: 1;
 }
 
-/* ---- Shared tab styles ---- */
 
 .tab-root {
     flex-direction: column;
@@ -55,7 +54,6 @@
     padding: 4px 0;
 }
 
-/* ---- Rows ---- */
 
 .row {
     flex-direction: row;
@@ -121,14 +119,12 @@
     background-color: rgba(180, 40, 40, 0.55);
 }
 
-/* ---- Foldout sections ---- */
 
 .section-foldout {
     margin-top: 4px;
     margin-bottom: 2px;
 }
 
-/* ---- JSON preview ---- */
 
 .json-preview {
     background-color: rgba(0, 0, 0, 0.3);
@@ -144,7 +140,6 @@
     margin-bottom: 4px;
 }
 
-/* ---- Action bar at bottom of tab ---- */
 
 .action-bar {
     flex-direction: row;
@@ -160,7 +155,6 @@
     margin-bottom: 4px;
 }
 
-/* ---- Status pill ---- */
 
 .status-ok {
     background-color: rgba(50, 180, 50, 0.25);
@@ -192,7 +186,6 @@
     color: rgb(230, 100, 100);
 }
 
-/* ---- Primary action button ---- */
 
 .action-primary {
     background-color: rgba(70, 140, 220, 0.25);
@@ -210,7 +203,6 @@
     background-color: rgba(70, 140, 220, 0.4);
 }
 
-/* ---- Primary destructive action button ---- */
 
 .action-primary-danger {
     background-color: rgba(200, 50, 50, 0.30);
@@ -233,7 +225,6 @@
     background-color: rgba(180, 40, 40, 0.60);
 }
 
-/* ---- Overview tab ---- */
 
 .overview-grid {
     flex-direction: row;
@@ -273,7 +264,6 @@
     padding: 0 6px;
 }
 
-/* ---- Destructive toggle ---- */
 
 .destructive-toggle {
     margin-bottom: 4px;

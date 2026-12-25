@@ -89,7 +89,7 @@ namespace GameLovers.Services
 	{
 		private readonly Dictionary<Type, object> _bindings = new Dictionary<Type, object>();
 
-		/// <summary>Current interface-to-instance bindings. Editor introspection only — see AGENTS.md §4.</summary>
+		/// <summary>Current interface-to-instance bindings.</summary>
 		internal IReadOnlyDictionary<Type, object> Bindings => _bindings;
 
 		/// <inheritdoc />
@@ -136,11 +136,11 @@ namespace GameLovers.Services
 		/// <inheritdoc />
 		public bool TryResolve<T>(out T instance)
 		{
-			var ret = _bindings.TryGetValue(typeof(T), out object inst);
+			var found = _bindings.TryGetValue(typeof(T), out object binding);
 
-			instance = (T)inst;
+			instance = (T)binding;
 
-			return ret;
+			return found;
 		}
 
 		/// <inheritdoc />

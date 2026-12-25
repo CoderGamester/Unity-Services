@@ -16,8 +16,8 @@ namespace GameLovers.Services.AddressableIds.Editor
 		[SerializeField] private string _namespace = "Game.Ids";
 		[SerializeField] private string _addressableLabel = "GenerateIds";
 
-		// ---- Last-generation snapshot (persisted) ----
 		[SerializeField] private long _lastGenerationUtcTicks;
+		// Count-only settings used these fields before snapshots stored the generated entries.
 		[SerializeField] private int _lastGenerationIdCount;
 		[SerializeField] private int _lastGenerationLabelCount;
 		[SerializeField] private string _lastGenerationFilenameUsed;
@@ -76,7 +76,6 @@ namespace GameLovers.Services.AddressableIds.Editor
 			}
 		}
 
-		// ---- Last-generation snapshot accessors ----
 
 		/// <summary>True when a generation snapshot has been recorded by <see cref="RecordGeneration"/>.</summary>
 		public bool HasSnapshot => _lastGenerationUtcTicks != 0L;
@@ -87,9 +86,13 @@ namespace GameLovers.Services.AddressableIds.Editor
 			: new DateTime(_lastGenerationUtcTicks, DateTimeKind.Utc);
 
 		/// <summary>How many ids the last generation emitted.</summary>
-		public int LastGenerationIdCount => _lastGenerationIdCount;
+		public int LastGenerationIdCount => _lastGenerationAddresses is { Length: > 0 }
+			? _lastGenerationAddresses.Length
+			: _lastGenerationIdCount;
 		/// <summary>How many labels the last generation emitted.</summary>
-		public int LastGenerationLabelCount => _lastGenerationLabelCount;
+		public int LastGenerationLabelCount => _lastGenerationLabels is { Length: > 0 }
+			? _lastGenerationLabels.Length
+			: _lastGenerationLabelCount;
 		/// <summary>
 		/// Script filename the last generation used; a change from the current setting makes the snapshot stale.
 		/// </summary>
@@ -108,44 +111,6 @@ namespace GameLovers.Services.AddressableIds.Editor
 		/// Sorted list of addressable labels that were emitted in the last generation. Empty array when no snapshot.
 		/// </summary>
 		public IReadOnlyList<string> LastGenerationLabels => _lastGenerationLabels ?? Array.Empty<string>();
-
-		/// <summary>
-		/// Records the snapshot of the last successful generation: addresses, labels, and the
-		/// generator settings (filename, label filter) that were used at that moment. Both lists are
-		/// stored sorted so subsequent set-diffs can be done in O(n+m) without re-sorting at read time.
-		/// Persists immediately via <c>Save(true)</c>.
-		/// </summary>
-		internal void RecordGeneration(IReadOnlyList<string> addresses, IReadOnlyList<string> labels)
-		{
-			_lastGenerationUtcTicks = DateTime.UtcNow.Ticks;
-			_lastGenerationIdCount = addresses?.Count ?? 0;
-			_lastGenerationLabelCount = labels?.Count ?? 0;
-			_lastGenerationFilenameUsed = ScriptFilename;
-			_lastGenerationLabelFilterUsed = AddressableLabel;
-
-			_lastGenerationAddresses = SortedCopy(addresses);
-			_lastGenerationLabels = SortedCopy(labels);
-
-			Save(true);
-		}
-
-		private static string[] SortedCopy(IReadOnlyList<string> source)
-		{
-			if (source == null || source.Count == 0)
-			{
-				return Array.Empty<string>();
-			}
-
-			var copy = new string[source.Count];
-
-			for (var i = 0; i < source.Count; i++)
-			{
-				copy[i] = source[i];
-			}
-
-			Array.Sort(copy, StringComparer.Ordinal);
-			return copy;
-		}
 
 		/// <summary>
 		/// Validates <paramref name="identifier"/> for use as a C# script filename / enum name.
@@ -214,5 +179,44 @@ namespace GameLovers.Services.AddressableIds.Editor
 
 			return true;
 		}
+
+		/// <summary>
+		/// Records the snapshot of the last successful generation: addresses, labels, and the
+		/// generator settings (filename, label filter) that were used at that moment. Both lists are
+		/// stored sorted so subsequent set-diffs can be done in O(n+m) without re-sorting at read time.
+		/// Persists immediately via <c>Save(true)</c>.
+		/// </summary>
+		internal void RecordGeneration(IReadOnlyList<string> addresses, IReadOnlyList<string> labels)
+		{
+			_lastGenerationUtcTicks = DateTime.UtcNow.Ticks;
+			_lastGenerationIdCount = 0;
+			_lastGenerationLabelCount = 0;
+			_lastGenerationFilenameUsed = ScriptFilename;
+			_lastGenerationLabelFilterUsed = AddressableLabel;
+
+			_lastGenerationAddresses = SortedCopy(addresses);
+			_lastGenerationLabels = SortedCopy(labels);
+
+			Save(true);
+		}
+
+		private static string[] SortedCopy(IReadOnlyList<string> source)
+		{
+			if (source == null || source.Count == 0)
+			{
+				return Array.Empty<string>();
+			}
+
+			var copy = new string[source.Count];
+
+			for (var i = 0; i < source.Count; i++)
+			{
+				copy[i] = source[i];
+			}
+
+			Array.Sort(copy, StringComparer.Ordinal);
+			return copy;
+		}
+
 	}
 }

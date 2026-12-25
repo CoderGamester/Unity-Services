@@ -25,7 +25,6 @@ namespace GameLovers.Services.Inspectors.Editor
 		{
 			var root = new VisualElement();
 
-			// ---- Diagnostics panel ----
 			_diagnosticsPanel = new VisualElement();
 			_diagnosticsPanel.style.marginBottom = 8;
 			_diagnosticsLabel = new Label();
@@ -34,7 +33,6 @@ namespace GameLovers.Services.Inspectors.Editor
 			_diagnosticsPanel.Add(_diagnosticsLabel);
 			root.Add(_diagnosticsPanel);
 
-			// ---- Default inspector (manual SerializedProperty iteration) ----
 			// We deliberately avoid `new InspectorElement(serializedObject)` here. Because
 			// it would re-resolve to this same editor (editorForChildClasses: true) and recurse
 			// infinitely → stack overflow on selection of any concrete subclass.
@@ -50,7 +48,6 @@ namespace GameLovers.Services.Inspectors.Editor
 			}
 			root.Bind(serializedObject);
 
-			// ---- Regenerate button ----
 			var spacer = new VisualElement();
 			spacer.style.height = 8;
 			root.Add(spacer);
@@ -59,7 +56,6 @@ namespace GameLovers.Services.Inspectors.Editor
 			regenBtn.style.height = 26;
 			root.Add(regenBtn);
 
-			// ---- Sample-scoped: AssetResolver Sample auto-setup shortcut ----
 			// Shown only when the inspected asset is the AssetResolver sample's SpriteConfigs.asset.
 			// Decoupled from the sample's editor assembly via menu-item invocation; if the sample
 			// or its editor scripts are absent, the menu will be missing and this button hides.

@@ -47,12 +47,10 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 		{
 			_grid.Clear();
 
-			// ---- Tool tabs ----
 			_grid.Add(BuildVersioningCard());
 			_grid.Add(BuildAssetsImporterCard());
 			_grid.Add(BuildAddressableIdsCard());
 
-			// ---- Service tabs (runtime-bound) ----
 			_grid.Add(BuildInstallerCard());
 			_grid.Add(BuildMessageBrokerCard());
 			_grid.Add(BuildTickCard());
@@ -64,7 +62,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			_grid.Add(BuildAssetResolverCard());
 		}
 
-		// ---- Tool cards ----
 
 		private VisualElement BuildVersioningCard()
 		{
@@ -98,7 +95,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			return card;
 		}
 
-		// ---- Service cards ----
 
 		private VisualElement BuildInstallerCard()
 		{
@@ -217,7 +213,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			return card;
 		}
 
-		// ---- Helpers ----
 
 		private static bool VersionDataFileExists()
 		{

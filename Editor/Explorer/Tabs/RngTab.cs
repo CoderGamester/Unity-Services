@@ -225,8 +225,8 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 
 			for (var i = 0; i < count; i++)
 			{
-				var val = RngService.Range(0, int.MaxValue, stateCopy, false);
-				var row = MakeRow($"[#{startCount + i}]", val.ToString());
+				var value = RngService.Range(0, int.MaxValue, stateCopy, false);
+				var row = MakeRow($"[#{startCount + i}]", value.ToString());
 				_peekList.Add(row);
 			}
 

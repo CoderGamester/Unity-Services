@@ -4,6 +4,15 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [2.2.2] - 2026-12-25
+
+**Fixed**:
+- Asset configuration lookups reflect edits to the serialized list, including changes made by the asset importer.
+- The Addressable IDs tab shows counts from the saved generation results and still reads older settings that store only counts.
+
+**Changed**:
+- Each access to `ConfigsDictionary` builds a read-only snapshot. Reuse the snapshot for multiple lookups and read the property again after editing the list.
+
 ## [2.2.1] - 2026-12-24
 
 **Changed**:
