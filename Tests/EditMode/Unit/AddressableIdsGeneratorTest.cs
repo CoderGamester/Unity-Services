@@ -72,10 +72,6 @@ namespace GameLoversEditor.Services.Tests
 			Assert.AreEqual(0, ParseMembers(source).Count);
 		}
 
-		/// <summary>
-		/// Splits a <see cref="AddressableIdsGeneratorUtils.BuildEnumSource"/> result into its member-name
-		/// tokens, in declaration order, stripping the brace lines and trailing commas.
-		/// </summary>
 		private static List<string> ParseMembers(string enumSource)
 		{
 			var members = new List<string>();
