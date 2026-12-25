@@ -14,7 +14,7 @@ This guide adds package-specific rules to the host repository guide. Consumer us
 - Concrete services at `Runtime/` root use `GameLovers.Services`.
 - `Runtime/DependencyInjection/` is a namespace carve-out and also uses `GameLovers.Services`.
 - Contracts and implementations under `Runtime/Commands/`, `Runtime/Pooling/`, and `Runtime/AssetsImporter/` use their corresponding child namespaces.
-- Runtime must not reference `UnityEditor`. Editor introspection uses `internal` read-only accessors plus `InternalsVisibleTo`; do not widen runtime APIs solely for the Services Explorer.
+- Player builds must have no `UnityEditor` dependency. Guard required Editor hooks in runtime types such as `AssetReferenceScene` with `UNITY_EDITOR`. Use `internal` read-only accessors and `InternalsVisibleTo` for the Services Explorer without widening the public API.
 
 ## Runtime invariants
 
