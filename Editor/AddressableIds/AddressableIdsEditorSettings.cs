@@ -108,44 +108,6 @@ namespace GameLovers.Services.AddressableIds.Editor
 		public IReadOnlyList<string> LastGenerationLabels => _lastGenerationLabels ?? Array.Empty<string>();
 
 		/// <summary>
-		/// Records the snapshot of the last successful generation: addresses, labels, and the
-		/// generator settings (filename, label filter) that were used at that moment. Both lists are
-		/// stored sorted so subsequent set-diffs can be done in O(n+m) without re-sorting at read time.
-		/// Persists immediately via <c>Save(true)</c>.
-		/// </summary>
-		internal void RecordGeneration(IReadOnlyList<string> addresses, IReadOnlyList<string> labels)
-		{
-			_lastGenerationUtcTicks = DateTime.UtcNow.Ticks;
-			_lastGenerationIdCount = addresses?.Count ?? 0;
-			_lastGenerationLabelCount = labels?.Count ?? 0;
-			_lastGenerationFilenameUsed = ScriptFilename;
-			_lastGenerationLabelFilterUsed = AddressableLabel;
-
-			_lastGenerationAddresses = SortedCopy(addresses);
-			_lastGenerationLabels = SortedCopy(labels);
-
-			Save(true);
-		}
-
-		private static string[] SortedCopy(IReadOnlyList<string> source)
-		{
-			if (source == null || source.Count == 0)
-			{
-				return Array.Empty<string>();
-			}
-
-			var copy = new string[source.Count];
-
-			for (var i = 0; i < source.Count; i++)
-			{
-				copy[i] = source[i];
-			}
-
-			Array.Sort(copy, StringComparer.Ordinal);
-			return copy;
-		}
-
-		/// <summary>
 		/// Validates <paramref name="identifier"/> for use as a C# script filename / enum name.
 		/// Returns <c>true</c> when valid; populates <paramref name="error"/> on failure.
 		/// </summary>
@@ -212,5 +174,44 @@ namespace GameLovers.Services.AddressableIds.Editor
 
 			return true;
 		}
+
+		/// <summary>
+		/// Records the snapshot of the last successful generation: addresses, labels, and the
+		/// generator settings (filename, label filter) that were used at that moment. Both lists are
+		/// stored sorted so subsequent set-diffs can be done in O(n+m) without re-sorting at read time.
+		/// Persists immediately via <c>Save(true)</c>.
+		/// </summary>
+		internal void RecordGeneration(IReadOnlyList<string> addresses, IReadOnlyList<string> labels)
+		{
+			_lastGenerationUtcTicks = DateTime.UtcNow.Ticks;
+			_lastGenerationIdCount = addresses?.Count ?? 0;
+			_lastGenerationLabelCount = labels?.Count ?? 0;
+			_lastGenerationFilenameUsed = ScriptFilename;
+			_lastGenerationLabelFilterUsed = AddressableLabel;
+
+			_lastGenerationAddresses = SortedCopy(addresses);
+			_lastGenerationLabels = SortedCopy(labels);
+
+			Save(true);
+		}
+
+		private static string[] SortedCopy(IReadOnlyList<string> source)
+		{
+			if (source == null || source.Count == 0)
+			{
+				return Array.Empty<string>();
+			}
+
+			var copy = new string[source.Count];
+
+			for (var i = 0; i < source.Count; i++)
+			{
+				copy[i] = source[i];
+			}
+
+			Array.Sort(copy, StringComparer.Ordinal);
+			return copy;
+		}
+
 	}
 }

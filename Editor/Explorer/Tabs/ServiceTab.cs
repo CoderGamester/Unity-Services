@@ -76,110 +76,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 		/// </summary>
 		protected virtual void OnExitingPlayMode() { }
 
-		private void OnAttach(AttachToPanelEvent _)
-		{
-			EditorApplication.playModeStateChanged += OnPlayModeChanged;
-
-			if (EditorApplication.isPlayingOrWillChangePlaymode)
-			{
-				_hasSeenPlay = true;
-			}
-
-			// Force the first refresh after open to fully rebuild, so toggling tabs always
-			// renders the latest state regardless of any cached digest from a prior session.
-			InvalidateRefreshDigest();
-
-			UpdateBannerVisibility();
-			Refresh();
-
-			if (EditorApplication.isPlaying)
-			{
-				StartRefreshTimer();
-			}
-		}
-
-		private void OnDetach(DetachFromPanelEvent _)
-		{
-			EditorApplication.playModeStateChanged -= OnPlayModeChanged;
-			StopRefreshTimer();
-		}
-
-		private void OnPlayModeChanged(PlayModeStateChange state)
-		{
-			switch (state)
-			{
-				case PlayModeStateChange.EnteredPlayMode:
-					_hasSeenPlay = true;
-					UpdateBannerVisibility();
-					InvalidateRefreshDigest();
-					Refresh();
-					StartRefreshTimer();
-					break;
-				case PlayModeStateChange.ExitingPlayMode:
-					StopRefreshTimer();
-					// Forcibly clear the populated UI right now, BEFORE OnDestroy runs.
-					// This decouples the tab's empty-state from MainInstaller cleanup so
-					// the user sees a clean snapshot the moment they press Stop, even if
-					// their bootstrap forgot to call MainInstaller.Clean().
-					OnExitingPlayMode();
-					UpdateBannerVisibility();
-					InvalidateRefreshDigest();
-					// Then defer a follow-up refresh so it lands AFTER scene teardown
-					// (i.e. after MonoBehaviour.OnDestroy → MainInstaller.Clean()), which
-					// re-renders any state from the now-empty MainInstaller.
-					EditorApplication.delayCall += DelayedExitRefresh;
-					break;
-				case PlayModeStateChange.EnteredEditMode:
-					UpdateBannerVisibility();
-					InvalidateRefreshDigest();
-					Refresh();
-					break;
-			}
-		}
-
-		private void DelayedExitRefresh()
-		{
-			if (panel == null)
-			{
-				return;
-			}
-
-			UpdateBannerVisibility();
-			InvalidateRefreshDigest();
-			Refresh();
-		}
-
-		private void StartRefreshTimer()
-		{
-			StopRefreshTimer();
-			_refreshTask = schedule.Execute(() =>
-			{
-				if (panel != null)
-				{
-					Refresh();
-				}
-			}).Every(RefreshIntervalMs);
-		}
-
-		private void StopRefreshTimer()
-		{
-			_refreshTask?.Pause();
-			_refreshTask = null;
-		}
-
-		private void UpdateBannerVisibility()
-		{
-			if (EditorApplication.isPlaying)
-			{
-				_banner.style.display = DisplayStyle.None;
-				return;
-			}
-
-			_banner.text = _hasSeenPlay ? StoppedBannerText : EditModeBannerText;
-			_banner.style.display = DisplayStyle.Flex;
-		}
-
-
 		/// <summary>
 		/// Creates a horizontal row with a type label on the left and optional value label,
 		/// then appends action buttons on the right.
@@ -362,6 +258,108 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			});
 
 			return foldout;
+		}
+		private void OnAttach(AttachToPanelEvent _)
+		{
+			EditorApplication.playModeStateChanged += OnPlayModeChanged;
+
+			if (EditorApplication.isPlayingOrWillChangePlaymode)
+			{
+				_hasSeenPlay = true;
+			}
+
+			// Force the first refresh after open to fully rebuild, so toggling tabs always
+			// renders the latest state regardless of any cached digest from a prior session.
+			InvalidateRefreshDigest();
+
+			UpdateBannerVisibility();
+			Refresh();
+
+			if (EditorApplication.isPlaying)
+			{
+				StartRefreshTimer();
+			}
+		}
+
+		private void OnDetach(DetachFromPanelEvent _)
+		{
+			EditorApplication.playModeStateChanged -= OnPlayModeChanged;
+			StopRefreshTimer();
+		}
+
+		private void OnPlayModeChanged(PlayModeStateChange state)
+		{
+			switch (state)
+			{
+				case PlayModeStateChange.EnteredPlayMode:
+					_hasSeenPlay = true;
+					UpdateBannerVisibility();
+					InvalidateRefreshDigest();
+					Refresh();
+					StartRefreshTimer();
+					break;
+				case PlayModeStateChange.ExitingPlayMode:
+					StopRefreshTimer();
+					// Forcibly clear the populated UI right now, BEFORE OnDestroy runs.
+					// This decouples the tab's empty-state from MainInstaller cleanup so
+					// the user sees a clean snapshot the moment they press Stop, even if
+					// their bootstrap forgot to call MainInstaller.Clean().
+					OnExitingPlayMode();
+					UpdateBannerVisibility();
+					InvalidateRefreshDigest();
+					// Then defer a follow-up refresh so it lands AFTER scene teardown
+					// (i.e. after MonoBehaviour.OnDestroy → MainInstaller.Clean()), which
+					// re-renders any state from the now-empty MainInstaller.
+					EditorApplication.delayCall += DelayedExitRefresh;
+					break;
+				case PlayModeStateChange.EnteredEditMode:
+					UpdateBannerVisibility();
+					InvalidateRefreshDigest();
+					Refresh();
+					break;
+			}
+		}
+
+		private void DelayedExitRefresh()
+		{
+			if (panel == null)
+			{
+				return;
+			}
+
+			UpdateBannerVisibility();
+			InvalidateRefreshDigest();
+			Refresh();
+		}
+
+		private void StartRefreshTimer()
+		{
+			StopRefreshTimer();
+			_refreshTask = schedule.Execute(() =>
+			{
+				if (panel != null)
+				{
+					Refresh();
+				}
+			}).Every(RefreshIntervalMs);
+		}
+
+		private void StopRefreshTimer()
+		{
+			_refreshTask?.Pause();
+			_refreshTask = null;
+		}
+
+		private void UpdateBannerVisibility()
+		{
+			if (EditorApplication.isPlaying)
+			{
+				_banner.style.display = DisplayStyle.None;
+				return;
+			}
+
+			_banner.text = _hasSeenPlay ? StoppedBannerText : EditModeBannerText;
+			_banner.style.display = DisplayStyle.Flex;
 		}
 	}
 }

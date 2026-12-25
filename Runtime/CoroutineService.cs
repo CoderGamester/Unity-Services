@@ -206,18 +206,6 @@ namespace GameLovers.Services
 			return asyncCoroutine;
 		}
 
-#if UNITY_EDITOR
-		// Editor-only tracking. Uses the AsyncCoroutine.InternalCleanup event (separate from
-		// the user-facing _onComplete) so user callbacks set via OnComplete(...) are not
-		// overwritten by tracking-removal lambdas, and tracking removal still fires when the
-		// coroutine is stopped via IAsyncCoroutine.StopCoroutine(...).
-		private void TrackForEditor(AsyncCoroutine asyncCoroutine)
-		{
-			_activeAsyncCoroutines.Add(asyncCoroutine);
-			asyncCoroutine.InternalCleanup += () => _activeAsyncCoroutines.Remove(asyncCoroutine);
-		}
-#endif
-
 		/// <inheritdoc />
 		public void StopCoroutine(Coroutine coroutine)
 		{
@@ -239,6 +227,18 @@ namespace GameLovers.Services
 			
 			_serviceObject.StopAllCoroutines();
 		}
+
+#if UNITY_EDITOR
+		// Editor-only tracking. Uses the AsyncCoroutine.InternalCleanup event (separate from
+		// the user-facing _onComplete) so user callbacks set via OnComplete(...) are not
+		// overwritten by tracking-removal lambdas, and tracking removal still fires when the
+		// coroutine is stopped via IAsyncCoroutine.StopCoroutine(...).
+		private void TrackForEditor(AsyncCoroutine asyncCoroutine)
+		{
+			_activeAsyncCoroutines.Add(asyncCoroutine);
+			asyncCoroutine.InternalCleanup += () => _activeAsyncCoroutines.Remove(asyncCoroutine);
+		}
+#endif
 
 		private static IEnumerator InternalCoroutine(IEnumerator routine, ICompleteCoroutine completed)
 		{
