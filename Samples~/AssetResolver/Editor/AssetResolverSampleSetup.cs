@@ -72,9 +72,7 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 		/// <summary>
 		/// Opens the Services Explorer focused on the Asset Resolver tab. Sample-scoped
 		/// indirection used by <c>AssetResolverExample.Btn_OpenExplorer</c> so the sample's
-		/// runtime assembly never has to take a reference on
-		/// <c>GameLovers.Services.Editor</c> (per services package AGENTS.md §4 — same
-		/// pattern as <c>AssetConfigsScriptableObjectEditor</c>'s sample-scoped refresh button).
+		/// runtime assembly does not depend on the package’s Editor assembly.
 		/// </summary>
 		[MenuItem("Tools/GameLovers/Samples/Asset Resolver/Open in Explorer")]
 		public static void MenuOpenInExplorer()
@@ -91,15 +89,7 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			RunSetup(silent: true);
 		}
 
-		/// <summary>
-		/// Safety net for the chicken-and-egg of UPM sample import: when the user first imports
-		/// the sample, the sprites + this script land in the same import batch, but
-		/// <see cref="AssetResolverSampleAssetPostprocessor.OnPostprocessAllAssets"/> only fires
-		/// for that batch BEFORE this script compiles — so the post-processor misses the first
-		/// import. <see cref="InitializeOnLoadMethodAttribute"/> runs on every domain reload after
-		/// compile, defers via <see cref="EditorApplication.delayCall"/>, and short-circuits silently
-		/// once the sample is already wired (idempotent — repeat reloads are no-ops).
-		/// </summary>
+		// The first sample import happens before this postprocessor compiles. Retry after the editor finishes reloading.
 		[InitializeOnLoadMethod]
 		private static void OnDomainReload()
 		{
@@ -224,7 +214,6 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			}
 		}
 
-		// ---------------- Sample-root location ----------------
 
 		private static string FindSampleRoot()
 		{
@@ -270,7 +259,6 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			return null;
 		}
 
-		// ---------------- Renaming ----------------
 
 		private static int RenameToCanonical(string[] spriteGuids, string[] expected)
 		{
@@ -351,7 +339,6 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			return false;
 		}
 
-		// ---------------- SpriteConfigs wiring ----------------
 
 		private static int WireSpriteConfigs(
 			AssetConfigsScriptableObject configsAsset,

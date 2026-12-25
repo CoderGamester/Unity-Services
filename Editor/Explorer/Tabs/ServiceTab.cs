@@ -179,7 +179,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			_banner.style.display = DisplayStyle.Flex;
 		}
 
-		// ---- Helpers for sub-classes ----
 
 		/// <summary>
 		/// Creates a horizontal row with a type label on the left and optional value label,

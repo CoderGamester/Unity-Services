@@ -155,15 +155,7 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			}
 		}
 
-		/// <summary>
-		/// Ensures the scene's <see cref="EventSystem"/> has an input module compatible with the
-		/// project's Active Input Handling setting. Editor-time scene generation defaults to
-		/// <see cref="StandaloneInputModule"/> (legacy); this swaps to
-		/// <c>InputSystemUIInputModule</c> when the New Input System is the active package
-		/// (<c>ENABLE_INPUT_SYSTEM</c> is defined). Without this swap, the legacy module would
-		/// throw <c>InvalidOperationException</c> on <c>UnityEngine.Input.mousePosition</c>
-		/// every frame under New-Input-only.
-		/// </summary>
+		// The default legacy module reads the old input API, which throws in projects using only the new Input System.
 		private static void EnsureInputModuleOnEventSystem()
 		{
 			var es = FindAnyObjectByType<EventSystem>();
@@ -228,12 +220,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			TickPoolExpiration();
 		}
 
-		/// <summary>
-		/// Returns spawned bullets to the pool when they have drifted off the visible camera
-		/// frustum (or when their <see cref="Bullet.IsExpired"/> fallback timer fires). Iterates
-		/// a snapshot to avoid <c>InvalidOperationException</c> from modifying the pool's
-		/// spawned list during enumeration.
-		/// </summary>
 		private void TickPoolExpiration()
 		{
 			if (!_bootstrap.Pool.TryGetPool<Bullet>(out var pool))
@@ -247,6 +233,7 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			}
 
 			_bulletDespawnBuffer.Clear();
+			// Collect expired bullets first because despawning changes the list.
 			foreach (var bullet in pool.SpawnedReadOnly)
 			{
 				if (bullet == null)
@@ -292,7 +279,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			}
 		}
 
-		// ---------------- Installer ----------------
 
 		public void Installer_DumpBindings()
 		{
@@ -305,7 +291,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			Append("Installer: MainInstaller.Clean() — all bindings removed. Most other actions will now NullRef.");
 		}
 
-		// ---------------- Message Broker ----------------
 
 		public void Messaging_Subscribe()
 		{
@@ -331,7 +316,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			Append("Messaging: Unsubscribe<TestMessage>(this).");
 		}
 
-		// ---------------- Tick ----------------
 
 		public void Tick_SubscribeUpdate()
 		{
@@ -357,7 +341,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			Append("Tick: UnsubscribeAll() — all lists cleared.");
 		}
 
-		// ---------------- Coroutine ----------------
 
 		public void Coroutine_StartDelay()
 		{
@@ -402,7 +385,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			yield return new WaitForSeconds(seconds);
 		}
 
-		// ---------------- Pool ----------------
 
 		public void Pool_SpawnBurst()
 		{
@@ -434,7 +416,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			Append("Pool: DespawnAll<Bullet>().");
 		}
 
-		// ---------------- Data ----------------
 
 		public void Data_Load()
 		{
@@ -468,7 +449,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			Append("Data: PlayerPrefs key removed (next LoadData<PlayerData> will create a fresh instance).");
 		}
 
-		// ---------------- Time ----------------
 
 		public void Time_AddTime()
 		{
@@ -483,7 +463,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			Append("Time: SetInitialTime(DateTime.Now) — clock re-anchored to wall time.");
 		}
 
-		// ---------------- RNG ----------------
 
 		public void Rng_DrawNext()
 		{
@@ -503,7 +482,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			Append("RNG: Restore(0) — replay sequence from the start.");
 		}
 
-		// ---------------- Commands ----------------
 
 		public void Commands_LevelUp()
 		{
@@ -511,7 +489,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			Append("Commands: ExecuteCommand(LevelUpCommand) — broker should publish PlayerLevelledUpMessage.");
 		}
 
-		// ---------------- Versioning ----------------
 
 		public void Versioning_DumpVersion()
 		{
@@ -527,7 +504,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 			}
 		}
 
-		// ---------------- Subscription handlers ----------------
 
 		private void OnTestMessage(TestMessage msg)
 		{
@@ -543,7 +519,6 @@ namespace GameLovers.Services.Samples.ServicesPlayground
 		private void OnFixedTick(float dt)   { _fixedTicks++; }
 		private void OnLateTick(float dt)    { _lateTicks++; }
 
-		// ---------------- Logging ----------------
 
 		private void Append(string line)
 		{

@@ -16,7 +16,6 @@ namespace GameLovers.Services.AddressableIds.Editor
 		[SerializeField] private string _namespace = "Game.Ids";
 		[SerializeField] private string _addressableLabel = "GenerateIds";
 
-		// ---- Last-generation snapshot (persisted) ----
 		[SerializeField] private long _lastGenerationUtcTicks;
 		[SerializeField] private int _lastGenerationIdCount;
 		[SerializeField] private int _lastGenerationLabelCount;
@@ -76,7 +75,6 @@ namespace GameLovers.Services.AddressableIds.Editor
 			}
 		}
 
-		// ---- Last-generation snapshot accessors ----
 
 		/// <summary>True when a generation snapshot has been recorded by <see cref="RecordGeneration"/>.</summary>
 		public bool HasSnapshot => _lastGenerationUtcTicks != 0L;

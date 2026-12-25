@@ -44,11 +44,9 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			var scroll = new ScrollView(ScrollViewMode.Vertical);
 			scroll.AddToClassList("tab-scroll");
 
-			// ---- Write Location section ----
 			scroll.Add(MakeSectionLabel("Version File Path"));
 			scroll.Add(BuildFolderRow());
 
-			// ---- Runtime Values section ----
 			scroll.Add(MakeSectionLabel("Runtime Values"));
 
 			_externalLabel = AddValueRow(scroll, "VersionExternal");
@@ -57,7 +55,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			_commitLabel = AddValueRow(scroll, "Commit");
 			_buildNumberLabel = AddValueRow(scroll, "BuildNumber");
 
-			// ---- File preview section ----
 			scroll.Add(MakeSectionLabel("version-data.txt"));
 
 			_fileStatusLabel = new Label();

@@ -51,7 +51,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			var scroll = new ScrollView(ScrollViewMode.Vertical);
 			scroll.AddToClassList("tab-scroll");
 
-			// ---- Generator Settings section ----
 			scroll.Add(MakeSectionLabel("Generator Settings"));
 
 			var settings = AddressableIdsEditorSettings.instance;
@@ -116,7 +115,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			});
 			scroll.Add(_labelField);
 
-			// ---- Output section ----
 			scroll.Add(MakeSectionLabel("Output"));
 
 			_freshnessBanner = new Label();
@@ -140,7 +138,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			outputBar.Add(new Button(OnRevealSettings) { text = "Open Settings file" });
 			scroll.Add(outputBar);
 
-			// ---- Pending changes section ----
 			scroll.Add(MakeSectionLabel("Pending changes"));
 
 			var pendingRow = new VisualElement();
@@ -168,7 +165,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 
 			Add(scroll);
 
-			// ---- Bottom action bar ----
 			var mainBar = MakeActionBar();
 			mainBar.Add(MakePrimaryButton("Generate Addressable Ids", OnGenerate));
 			mainBar.Add(new Button(OnOpenAddressablesGroups) { text = "Open Addressables Groups" });

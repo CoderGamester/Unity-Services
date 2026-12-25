@@ -30,7 +30,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			var scroll = new ScrollView(ScrollViewMode.Vertical);
 			scroll.AddToClassList("tab-scroll");
 
-			// ---- Auto Import section ----
 			scroll.Add(MakeSectionLabel("Auto Import"));
 
 			_autoImportToggle = new Toggle("Refresh after script compilation");
@@ -42,7 +41,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			});
 			scroll.Add(_autoImportToggle);
 
-			// ---- Discovered Importers section ----
 			scroll.Add(MakeSectionLabel("Discovered Importers"));
 
 			_importerList = new VisualElement();
@@ -50,7 +48,6 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 
 			Add(scroll);
 
-			// ---- Action bar ----
 			var bar = MakeActionBar();
 			bar.Add(MakePrimaryButton("Import All", OnImportAll));
 			bar.Add(new Button(OnRefreshImporters) { text = "Refresh Importers" });

@@ -7,14 +7,8 @@ using Object = UnityEngine.Object;
 
 namespace GameLovers.Services
 {
-	/// <summary>
-	/// The Tick service provides updatable calls to other objects. It process the OnUpdate, OnLateUpdate & OnFixedUpdate calls.
-	/// It allows pure C# objects to have updatable calls and also removes the overhead of using the MonoBehaviour update methods
-	/// over multiple GameObjects.
-	/// The Tick Service creates a game object in the scene that will be the true container of all update calls to be executed
-	/// through this service. It also keeps the update data on scene load/unload.
-	/// Call <see cref="Dispose"/> to clear the Tick Service correctly.
-	/// </summary>
+	/// <summary>Dispatches callbacks during Unity frame, late, and fixed updates.</summary>
+	/// <remarks>The service owns a host that survives scene changes. Call <see cref="IDisposable.Dispose"/> to stop callbacks and release the host.</remarks>
 	public interface ITickService : IDisposable
 	{
 		/// <summary>
@@ -83,12 +77,12 @@ namespace GameLovers.Services
 		void UnsubscribeAllOnFixedUpdate(object subscriber);
 		
 		/// <summary>
-		/// Unsubscribes from all on fixed updates
+		/// Removes all late-update callbacks.
 		/// </summary>
 		void UnsubscribeAllOnLateUpdate();
 		
 		/// <summary>
-		/// Unsubscribes from all on fixed updates from the given <paramref name="subscriber"/>
+		/// Removes the late-update callbacks registered by <paramref name="subscriber"/>.
 		/// </summary>
 		void UnsubscribeAllOnLateUpdate(object subscriber);
 		
@@ -114,13 +108,11 @@ namespace GameLovers.Services
 
 		private int _tickDataIdRef;
 
-		/// <summary>Subscribers driven from Update. Editor introspection only — see AGENTS.md §4.</summary>
 		internal IReadOnlyList<TickData> OnUpdateList => _onUpdateList;
-		/// <summary>Subscribers driven from FixedUpdate. Editor introspection only — see AGENTS.md §4.</summary>
 		internal IReadOnlyList<TickData> OnFixedUpdateList => _onFixedUpdateList;
-		/// <summary>Subscribers driven from LateUpdate. Editor introspection only — see AGENTS.md §4.</summary>
 		internal IReadOnlyList<TickData> OnLateUpdateList => _onLateUpdateList;
 		
+		/// <summary>Creates the persistent host for this service’s callbacks.</summary>
 		public TickService()
 		{
 			var gameObject = new GameObject(typeof(TickServiceMonoBehaviour).Name);
@@ -366,7 +358,7 @@ namespace GameLovers.Services
 		}
 
 		/// <summary>
-		/// One tick subscription: its action, cadence and bookkeeping. Editor introspection only — see AGENTS.md §4.
+		/// One tick subscription: its action, cadence and bookkeeping.
 		/// </summary>
 		internal struct TickData
 		{
@@ -416,8 +408,11 @@ namespace GameLovers.Services
 	{
 		[SerializeField] private bool _ownedByTickService;
 
+		/// <summary>Runs once per frame during Update.</summary>
 		public Action OnUpdate;
+		/// <summary>Runs during each fixed timestep.</summary>
 		public Action OnFixedUpdate;
+		/// <summary>Runs once per frame during LateUpdate.</summary>
 		public Action OnLateUpdate;
 
 		private void OnEnable()

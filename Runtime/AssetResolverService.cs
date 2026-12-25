@@ -129,7 +129,7 @@ namespace GameLovers.Services
 			new Dictionary<Type, IDictionary<Type, IDictionary>>();
 
 		/// <summary>
-		/// Registered assets, keyed by asset type then id type. Editor introspection only — see AGENTS.md §4.
+		/// Registered assets, keyed by asset type then id type.
 		/// </summary>
 		internal IReadOnlyDictionary<Type, IDictionary<Type, IDictionary>> AssetMap =>
 			(IReadOnlyDictionary<Type, IDictionary<Type, IDictionary>>)_assetMap;
