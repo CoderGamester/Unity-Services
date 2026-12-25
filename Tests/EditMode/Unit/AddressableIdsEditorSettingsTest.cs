@@ -1,5 +1,7 @@
+using System;
 using GameLovers.Services.AddressableIds.Editor;
 using NUnit.Framework;
+using UnityEditor;
 
 // ReSharper disable once CheckNamespace
 
@@ -226,6 +228,68 @@ namespace GameLoversEditor.Services.Tests
 			AddressableIdsEditorSettings.instance.AddressableLabel = null;
 
 			Assert.AreEqual(string.Empty, AddressableIdsEditorSettings.instance.AddressableLabel);
+		}
+
+		[Test]
+		// ADMIT: Generation counts fall back to legacy counts and prefer configured arrays when present.
+		// RCR: AddressableIdsEditorSettings.cs LastGenerationIdCount — restore the stored-count-only reader
+		// → RED (legacy count 5 survived when the snapshot contained 2 addresses). 2026-12-25
+		public void LastGenerationCounts_LegacyAndFullSnapshots_UseAvailableSnapshot()
+		{
+			var settings = AddressableIdsEditorSettings.instance;
+			using var serialized = new SerializedObject(settings);
+			var idCount = serialized.FindProperty("_lastGenerationIdCount");
+			var labelCount = serialized.FindProperty("_lastGenerationLabelCount");
+			var addresses = serialized.FindProperty("_lastGenerationAddresses");
+			var labels = serialized.FindProperty("_lastGenerationLabels");
+			var originalIdCount = idCount.intValue;
+			var originalLabelCount = labelCount.intValue;
+			var originalAddresses = ReadStrings(addresses);
+			var originalLabels = ReadStrings(labels);
+			try
+			{
+				idCount.intValue = 5;
+				labelCount.intValue = 4;
+				WriteStrings(addresses, Array.Empty<string>());
+				WriteStrings(labels, Array.Empty<string>());
+				serialized.ApplyModifiedPropertiesWithoutUndo();
+				Assert.AreEqual(5, settings.LastGenerationIdCount);
+				Assert.AreEqual(4, settings.LastGenerationLabelCount);
+
+				WriteStrings(addresses, new[] { "first", "second" });
+				WriteStrings(labels, new[] { "generated" });
+				serialized.ApplyModifiedPropertiesWithoutUndo();
+				Assert.AreEqual(2, settings.LastGenerationIdCount);
+				Assert.AreEqual(1, settings.LastGenerationLabelCount);
+			}
+			finally
+			{
+				idCount.intValue = originalIdCount;
+				labelCount.intValue = originalLabelCount;
+				WriteStrings(addresses, originalAddresses);
+				WriteStrings(labels, originalLabels);
+				serialized.ApplyModifiedPropertiesWithoutUndo();
+			}
+		}
+
+		private static string[] ReadStrings(SerializedProperty property)
+		{
+			var values = new string[property.arraySize];
+			for (int index = 0; index < values.Length; index++)
+			{
+				values[index] = property.GetArrayElementAtIndex(index).stringValue;
+			}
+
+			return values;
+		}
+
+		private static void WriteStrings(SerializedProperty property, string[] values)
+		{
+			property.arraySize = values.Length;
+			for (int index = 0; index < values.Length; index++)
+			{
+				property.GetArrayElementAtIndex(index).stringValue = values[index];
+			}
 		}
 	}
 }
