@@ -58,7 +58,7 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 		private const string SpriteConfigsFileName = "SpriteConfigs.asset";
 
 		// Order matches SpriteId enum values: Hero=0, Coin=1, Enemy=2 (per Samples~/AssetResolver/SpriteId.cs).
-		private static readonly string[] CanonicalNames = { "Hero", "Coin", "Enemy" };
+		private static readonly string[] _canonicalNames = { "Hero", "Coin", "Enemy" };
 
 		/// <summary>
 		/// Manual entry point — exposed via menu. Logs a summary even when nothing changed.
@@ -155,7 +155,7 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			try
 			{
 				AssetDatabase.StartAssetEditing();
-				renamed = RenameToCanonical(spriteGuids, CanonicalNames);
+				renamed = RenameToCanonical(spriteGuids, _canonicalNames);
 			}
 			finally
 			{
@@ -366,9 +366,9 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 
 			var changes = 0;
 
-			for (var i = 0; i < CanonicalNames.Length; i++)
+			for (var i = 0; i < _canonicalNames.Length; i++)
 			{
-				var canonical = CanonicalNames[i];
+				var canonical = _canonicalNames[i];
 				if (!nameToGuid.TryGetValue(canonical, out var spriteGuid))
 				{
 					continue;
