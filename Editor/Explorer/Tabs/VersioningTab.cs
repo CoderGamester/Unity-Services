@@ -133,17 +133,17 @@ namespace GameLovers.Services.Editor.Explorer.Tabs
 			var row = new VisualElement();
 			row.AddToClassList("row");
 
-			var lbl = new Label(label);
-			lbl.AddToClassList("row-label");
-			lbl.style.minWidth = 130;
-			row.Add(lbl);
+			var nameLabel = new Label(label);
+			nameLabel.AddToClassList("row-label");
+			nameLabel.style.minWidth = 130;
+			row.Add(nameLabel);
 
-			var val = new Label("—");
-			val.AddToClassList("row-value");
-			row.Add(val);
+			var valueLabel = new Label("—");
+			valueLabel.AddToClassList("row-value");
+			row.Add(valueLabel);
 
 			parent.Add(row);
-			return val;
+			return valueLabel;
 		}
 
 		private void OnBrowseFolder()

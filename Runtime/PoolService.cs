@@ -28,11 +28,11 @@ namespace GameLovers.Services
 		/// <inheritdoc />
 		public bool TryGetPool<T>(out IObjectPool<T> pool) where T : class
 		{
-			var ret = _pools.TryGetValue(typeof(T), out var innerPool);
+			var found = _pools.TryGetValue(typeof(T), out var registeredPool);
 
-			pool = innerPool as IObjectPool<T>;
+			pool = registeredPool as IObjectPool<T>;
 
-			return ret;
+			return found;
 		}
 
 		/// <inheritdoc />
@@ -74,11 +74,11 @@ namespace GameLovers.Services
 		/// <inheritdoc />
 		public IDictionary<Type, IObjectPool> Clear()
 		{
-			var ret = new Dictionary<Type, IObjectPool>(_pools);
+			var pools = new Dictionary<Type, IObjectPool>(_pools);
 
 			_pools.Clear();
 
-			return ret;
+			return pools;
 		}
 
 		/// <inheritdoc />

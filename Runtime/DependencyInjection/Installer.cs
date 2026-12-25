@@ -136,11 +136,11 @@ namespace GameLovers.Services
 		/// <inheritdoc />
 		public bool TryResolve<T>(out T instance)
 		{
-			var ret = _bindings.TryGetValue(typeof(T), out object inst);
+			var found = _bindings.TryGetValue(typeof(T), out object binding);
 
-			instance = (T)inst;
+			instance = (T)binding;
 
-			return ret;
+			return found;
 		}
 
 		/// <inheritdoc />

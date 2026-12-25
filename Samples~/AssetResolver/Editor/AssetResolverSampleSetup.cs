@@ -344,8 +344,8 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			AssetConfigsScriptableObject configsAsset,
 			Dictionary<string, string> nameToGuid)
 		{
-			var so = new SerializedObject(configsAsset);
-			var configsProp = so.FindProperty("_configs");
+			var serializedConfig = new SerializedObject(configsAsset);
+			var configsProp = serializedConfig.FindProperty("_configs");
 			if (configsProp == null || !configsProp.isArray)
 			{
 				return 0;
@@ -361,8 +361,8 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 					continue;
 				}
 
-				var idx = FindOrInsertEntryWithKey(configsProp, i);
-				var element = configsProp.GetArrayElementAtIndex(idx);
+				var entryIndex = FindOrInsertEntryWithKey(configsProp, i);
+				var element = configsProp.GetArrayElementAtIndex(entryIndex);
 				var keyProp = element.FindPropertyRelative("Key");
 				var valueProp = element.FindPropertyRelative("Value");
 				var guidProp = valueProp?.FindPropertyRelative("m_AssetGUID");
@@ -404,7 +404,7 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 
 			if (changes > 0)
 			{
-				so.ApplyModifiedPropertiesWithoutUndo();
+				serializedConfig.ApplyModifiedPropertiesWithoutUndo();
 				EditorUtility.SetDirty(configsAsset);
 				AssetDatabase.SaveAssetIfDirty(configsAsset);
 			}
@@ -425,10 +425,10 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			}
 
 			configsProp.InsertArrayElementAtIndex(configsProp.arraySize);
-			var idx = configsProp.arraySize - 1;
+			var entryIndex = configsProp.arraySize - 1;
 
 			// Clear inserted slot — InsertArrayElementAtIndex copies the previous element.
-			var inserted = configsProp.GetArrayElementAtIndex(idx);
+			var inserted = configsProp.GetArrayElementAtIndex(entryIndex);
 			var insertedKey = inserted.FindPropertyRelative("Key");
 			if (insertedKey != null)
 			{
@@ -440,7 +440,7 @@ namespace GameLovers.Services.Samples.AssetResolver.Editor
 			{
 				insertedGuid.stringValue = string.Empty;
 			}
-			return idx;
+			return entryIndex;
 		}
 	}
 
